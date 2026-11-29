@@ -1,38 +1,32 @@
-#include "RavenWeaponBase.h"
+#pragma once
 
-ARavenWeaponBase::ARavenWeaponBase()
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "RavenWeaponBase.generated.h"
+
+UCLASS()
+class RAVENSTRIKE_API ARavenWeaponBase : public AActor
 {
-    PrimaryActorTick.bCanEverTick = false;
-    CurrentAmmo = MagazineCapacity;
-}
+    GENERATED_BODY()
 
-void ARavenWeaponBase::Fire()
-{
-    if (CurrentAmmo <= 0)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("No Ammo! Reload Required."));
-        return;
-    }
+public:
+    ARavenWeaponBase();
 
-    CurrentAmmo--;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    FString WeaponName = TEXT("AK");
 
-    UE_LOG(
-        LogTemp,
-        Display,
-        TEXT("%s Fired. Ammo: %d"),
-        *WeaponName,
-        CurrentAmmo
-    );
-}
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    int32 MagazineCapacity = 30;
 
-void ARavenWeaponBase::Reload()
-{
-    CurrentAmmo = MagazineCapacity;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    int32 CurrentAmmo = 30;
 
-    UE_LOG(
-        LogTemp,
-        Display,
-        TEXT("%s Reloaded."),
-        *WeaponName
-    );
-}
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float Damage = 25.0f;
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void Fire();
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void ReloadWeapon();
+};
