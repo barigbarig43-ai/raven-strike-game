@@ -1,0 +1,23 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "RavenPlayerArmor.generated.h"
+
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+class RAVENSTRIKE_API URavenPlayerArmor : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    URavenPlayerArmor();
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Armor")
+    float MaxArmor = 100.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Armor")
+    float CurrentArmor = 100.0f;
+
+    UFUNCTION(BlueprintCallable, Category="Armor")
+    void AbsorbDamage(float DamageAmount);
+};
