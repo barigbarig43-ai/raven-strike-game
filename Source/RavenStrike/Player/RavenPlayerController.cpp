@@ -1,26 +1,81 @@
-#pragma once
+#include "RavenPlayerController.h"
+#include "RavenPlayerCharacter.h"
+#include "RavenPlayerMovement.h"
+#include "GameFramework/Pawn.h"
+#include "Components/InputComponent.h"
 
-#include "CoreMinimal.h"
-#include "GameFramework/PlayerController.h"
-#include "RavenPlayerController.generated.h"
-
-UCLASS()
-class RAVENSTRIKE_API ARavenPlayerController : public APlayerController
+void ARavenPlayerController::BeginPlay()
 {
-    GENERATED_BODY()
+    Super::BeginPlay();
 
-protected:
-    virtual void BeginPlay() override;
+    APawn* ControlledPawn = GetPawn();
 
-public:
-    virtual void SetupInputComponent() override;
+    if (ControlledPawn)
+    {
+        SetViewTarget(ControlledPawn);
+    }
+}
 
-    UFUNCTION(BlueprintCallable, Category="Movement")
-    void UpdateMovementInput(float ForwardValue, float RightValue);
+void ARavenPlayerController::SetupInputComponent()
+{
+    Super::SetupInputComponent();
 
-    UFUNCTION(BlueprintCallable, Category="Camera")
-    void ToggleCameraView();
+    if (InputComponent)
+    {
+        InputComponent->BindAction(
+            "ToggleCamera",
+            IE_Pressed,
+            this,
+            &ARavenPlayerController::ToggleCameraView
+        );
+    }
+}
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
-    float AutoSprintThreshold = 0.95f;
-};
+void ARavenPlayerController::UpdateMovementInput(
+    float ForwardValue,
+    float RightValue
+)
+{
+    APawn* ControlledPawn = GetPawn();
+
+    if (!ControlledPawn)
+    {
+        return;
+    }
+
+    ControlledPawn->AddMovementInput(
+        ControlledPawn->GetActorForwardVector(),
+        ForwardValue
+    );
+
+    ControlledPawn->AddMovementInput(
+        ControlledPawn->GetActorRightVector(),
+        RightValue
+    );
+
+    ARavenPlayerCharacter* PlayerCharacter =
+        Cast<ARavenPlayerCharacter>(ControlledPawn);
+
+    if (!PlayerCharacter || !PlayerCharacter->PlayerMovement)
+    {
+        return;
+    }
+
+    const bool bAutoSprint =
+        ForwardValue >= AutoSprintThreshold;
+
+    PlayerCharacter->PlayerMovement->SetSprinting(bAutoSprint);
+}
+
+void ARavenPlayerController::ToggleCameraView()
+{
+    ARavenPlayerCharacter* PlayerCharacter =
+        Cast<ARavenPlayerCharacter>(GetPawn());
+
+    if (!PlayerCharacter)
+    {
+        return;
+    }
+
+    PlayerCharacter->ToggleCameraView();
+}
