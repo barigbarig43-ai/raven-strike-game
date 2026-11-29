@@ -1,7 +1,9 @@
 #include "RavenCameraSetup.h"
+
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 URavenCameraSetup::URavenCameraSetup()
 {
@@ -24,6 +26,9 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
+    Character->bUseControllerRotationYaw = false;
+    Character->GetCharacterMovement()->bOrientRotationToMovement = true;
+
     CameraBoom = NewObject<USpringArmComponent>(
         Character,
         TEXT("RavenCameraBoom")
@@ -37,6 +42,7 @@ void URavenCameraSetup::SetupCameras()
     CameraBoom->SetupAttachment(Character->GetRootComponent());
     CameraBoom->TargetArmLength = ThirdPersonArmLength;
     CameraBoom->bUsePawnControlRotation = true;
+    CameraBoom->bDoCollisionTest = true;
     CameraBoom->RegisterComponent();
 
     ThirdPersonCamera = NewObject<UCameraComponent>(
