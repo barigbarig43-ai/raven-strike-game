@@ -4,6 +4,8 @@
 #include "Components/ActorComponent.h"
 #include "RavenWeaponFire.generated.h"
 
+class ARavenWeaponBase;
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class RAVENSTRIKE_API URavenWeaponFire : public UActorComponent
 {
@@ -21,6 +23,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float Damage = 25.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    TObjectPtr<ARavenWeaponBase> Weapon;
+
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void FireWeapon();
+
+private:
+    float LastFireTime = -1000.0f;
 };
