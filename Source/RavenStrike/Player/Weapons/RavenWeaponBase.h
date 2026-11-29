@@ -13,7 +13,7 @@ public:
     ARavenWeaponBase();
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    FString WeaponName = TEXT("Raven Rifle");
+    FString WeaponName = TEXT("AK");
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     int32 MagazineCapacity = 30;
@@ -25,8 +25,5 @@ public:
     float Damage = 25.0f;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
-    virtual void Fire();
-
-    UFUNCTION(BlueprintCallable, Category="Weapon")
-    virtual void Reload();
+    void ReloadWeapon();
 };
