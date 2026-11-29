@@ -47,4 +47,7 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenCameraSetup> PlayerCamera;
+
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void ToggleCameraView();
 };
