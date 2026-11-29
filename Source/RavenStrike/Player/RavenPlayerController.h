@@ -13,6 +13,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Movement")
     void UpdateMovementInput(float ForwardValue, float RightValue);
 
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void ToggleCameraView();
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float AutoSprintThreshold = 0.95f;
 };
