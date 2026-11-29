@@ -1,0 +1,13 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "",
+    "Category": "Games",
+    "Description": "RAVEN STRIKE - Online Battle Royale",
+    "Modules": [
+        {
+            "Name": "RavenStrike",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        }
+    ]
+}
