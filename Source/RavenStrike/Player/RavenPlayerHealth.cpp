@@ -1,4 +1,6 @@
 #include "RavenPlayerHealth.h"
+#include "RavenPlayerArmor.h"
+#include "GameFramework/Actor.h"
 
 URavenPlayerHealth::URavenPlayerHealth()
 {
@@ -8,6 +10,24 @@ URavenPlayerHealth::URavenPlayerHealth()
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
     if (DamageAmount <= 0.0f || IsDead())
+    {
+        return;
+    }
+
+    AActor* OwnerActor = GetOwner();
+
+    if (OwnerActor)
+    {
+        URavenPlayerArmor* Armor =
+            OwnerActor->FindComponentByClass<URavenPlayerArmor>();
+
+        if (Armor)
+        {
+            DamageAmount = Armor->AbsorbDamage(DamageAmount);
+        }
+    }
+
+    if (DamageAmount <= 0.0f)
     {
         return;
     }
