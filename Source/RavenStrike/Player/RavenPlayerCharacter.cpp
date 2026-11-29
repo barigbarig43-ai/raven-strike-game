@@ -59,3 +59,11 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
+
+void ARavenPlayerCharacter::ToggleCameraView()
+{
+    if (PlayerCamera)
+    {
+        PlayerCamera->SwitchView();
+    }
+}
