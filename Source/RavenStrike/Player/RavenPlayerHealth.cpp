@@ -7,6 +7,14 @@ URavenPlayerHealth::URavenPlayerHealth()
     PrimaryComponentTick.bCanEverTick = false;
 }
 
+void URavenPlayerHealth::BeginPlay()
+{
+    Super::BeginPlay();
+
+    MaxHealth = FMath::Max(1.0f, MaxHealth);
+    CurrentHealth = MaxHealth;
+}
+
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
     if (DamageAmount <= 0.0f || IsDead())
