@@ -25,7 +25,7 @@ public:
     float Damage = 25.0f;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
-    void Fire();
+    bool Fire();
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void ReloadWeapon();
