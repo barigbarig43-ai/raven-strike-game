@@ -1,10 +1,19 @@
 #include "RavenPlayerCharacter.h"
+#include "RavenPlayerHealth.h"
+#include "RavenPlayerArmor.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Components/InputComponent.h"
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+
+    PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(
+        TEXT("PlayerHealth")
+    );
+
+    PlayerArmor = CreateDefaultSubobject<URavenPlayerArmor>(
+        TEXT("PlayerArmor")
+    );
 
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
