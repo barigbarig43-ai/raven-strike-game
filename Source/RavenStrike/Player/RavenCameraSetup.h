@@ -1,0 +1,41 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "RavenCameraSetup.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+class RAVENSTRIKE_API URavenCameraSetup : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    URavenCameraSetup();
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Camera")
+    float ThirdPersonArmLength = 300.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Camera")
+    FVector FirstPersonOffset = FVector(0.0f, 0.0f, 65.0f);
+
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void SetupCameras();
+
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void SwitchView();
+
+protected:
+    UPROPERTY()
+    TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+    UPROPERTY()
+    TObjectPtr<UCameraComponent> ThirdPersonCamera;
+
+    UPROPERTY()
+    TObjectPtr<USpringArmComponent> CameraBoom;
+
+    bool bIsFirstPerson = false;
+};
