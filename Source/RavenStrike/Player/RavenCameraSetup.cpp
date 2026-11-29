@@ -17,8 +17,22 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
+    if (IsValid(FirstPersonCamera) ||
+        IsValid(ThirdPersonCamera) ||
+        IsValid(CameraBoom))
+    {
+        return;
+    }
+
     CameraBoom = NewObject<USpringArmComponent>(
-        Character, TEXT("RavenCameraBoom"));
+        Character,
+        TEXT("RavenCameraBoom")
+    );
+
+    if (!CameraBoom)
+    {
+        return;
+    }
 
     CameraBoom->SetupAttachment(Character->GetRootComponent());
     CameraBoom->TargetArmLength = ThirdPersonArmLength;
@@ -26,14 +40,18 @@ void URavenCameraSetup::SetupCameras()
     CameraBoom->RegisterComponent();
 
     ThirdPersonCamera = NewObject<UCameraComponent>(
-        Character, TEXT("RavenThirdPersonCamera"));
+        Character,
+        TEXT("RavenThirdPersonCamera")
+    );
 
     ThirdPersonCamera->SetupAttachment(CameraBoom);
     ThirdPersonCamera->bUsePawnControlRotation = false;
     ThirdPersonCamera->RegisterComponent();
 
     FirstPersonCamera = NewObject<UCameraComponent>(
-        Character, TEXT("RavenFirstPersonCamera"));
+        Character,
+        TEXT("RavenFirstPersonCamera")
+    );
 
     FirstPersonCamera->SetupAttachment(Character->GetRootComponent());
     FirstPersonCamera->SetRelativeLocation(FirstPersonOffset);
@@ -48,7 +66,8 @@ void URavenCameraSetup::SetupCameras()
 
 void URavenCameraSetup::SwitchView()
 {
-    if (!FirstPersonCamera || !ThirdPersonCamera)
+    if (!IsValid(FirstPersonCamera) ||
+        !IsValid(ThirdPersonCamera))
     {
         return;
     }
