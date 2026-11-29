@@ -1,0 +1,38 @@
+#include "RavenWeaponBase.h"
+
+ARavenWeaponBase::ARavenWeaponBase()
+{
+    PrimaryActorTick.bCanEverTick = false;
+    CurrentAmmo = MagazineCapacity;
+}
+
+void ARavenWeaponBase::Fire()
+{
+    if (CurrentAmmo <= 0)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No Ammo! Reload Required."));
+        return;
+    }
+
+    CurrentAmmo--;
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Fired. Ammo: %d"),
+        *WeaponName,
+        CurrentAmmo
+    );
+}
+
+void ARavenWeaponBase::Reload()
+{
+    CurrentAmmo = MagazineCapacity;
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Reloaded."),
+        *WeaponName
+    );
+}
