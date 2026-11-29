@@ -2,6 +2,7 @@
 #include "RavenPlayerHealth.h"
 #include "RavenPlayerArmor.h"
 #include "RavenPlayerMovement.h"
+#include "RavenCameraSetup.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
@@ -20,6 +21,10 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
         TEXT("PlayerMovement")
     );
 
+    PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(
+        TEXT("PlayerCamera")
+    );
+
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
 }
@@ -35,6 +40,11 @@ void ARavenPlayerCharacter::BeginPlay()
         PlayerMovement->WalkSpeed = WalkSpeed;
         PlayerMovement->SprintSpeed = SprintSpeed;
         PlayerMovement->CrouchSpeed = CrouchSpeed;
+    }
+
+    if (PlayerCamera)
+    {
+        PlayerCamera->SetupCameras();
     }
 }
 
