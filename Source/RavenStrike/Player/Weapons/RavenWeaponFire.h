@@ -1,0 +1,23 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "RavenWeaponFire.generated.h"
+
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+class RAVENSTRIKE_API URavenWeaponFire : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    URavenWeaponFire();
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float FireRate = 0.1f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float WeaponRange = 10000.0f;
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void FireWeapon();
+};
