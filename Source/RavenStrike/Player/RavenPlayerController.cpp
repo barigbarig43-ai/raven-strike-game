@@ -8,11 +8,19 @@ void ARavenPlayerController::BeginPlay()
 {
     Super::BeginPlay();
 
-    APawn* ControlledPawn = GetPawn();
-
-    if (ControlledPawn)
+    if (GetPawn())
     {
-        SetViewTarget(ControlledPawn);
+        SetViewTarget(GetPawn());
+    }
+}
+
+void ARavenPlayerController::OnPossess(APawn* InPawn)
+{
+    Super::OnPossess(InPawn);
+
+    if (IsValid(InPawn))
+    {
+        SetViewTarget(InPawn);
     }
 }
 
@@ -38,7 +46,7 @@ void ARavenPlayerController::UpdateMovementInput(
 {
     APawn* ControlledPawn = GetPawn();
 
-    if (!ControlledPawn)
+    if (!IsValid(ControlledPawn))
     {
         return;
     }
@@ -56,7 +64,8 @@ void ARavenPlayerController::UpdateMovementInput(
     ARavenPlayerCharacter* PlayerCharacter =
         Cast<ARavenPlayerCharacter>(ControlledPawn);
 
-    if (!PlayerCharacter || !PlayerCharacter->PlayerMovement)
+    if (!IsValid(PlayerCharacter) ||
+        !IsValid(PlayerCharacter->PlayerMovement))
     {
         return;
     }
@@ -72,7 +81,7 @@ void ARavenPlayerController::ToggleCameraView()
     ARavenPlayerCharacter* PlayerCharacter =
         Cast<ARavenPlayerCharacter>(GetPawn());
 
-    if (!PlayerCharacter)
+    if (!IsValid(PlayerCharacter))
     {
         return;
     }
