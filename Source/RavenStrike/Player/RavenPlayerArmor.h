@@ -19,5 +19,5 @@ public:
     float CurrentArmor = 100.0f;
 
     UFUNCTION(BlueprintCallable, Category="Armor")
-    void AbsorbDamage(float DamageAmount);
+    float AbsorbDamage(float DamageAmount);
 };
