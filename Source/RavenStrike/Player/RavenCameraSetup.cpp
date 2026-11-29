@@ -44,6 +44,11 @@ void URavenCameraSetup::SetupCameras()
         TEXT("RavenThirdPersonCamera")
     );
 
+    if (!ThirdPersonCamera)
+    {
+        return;
+    }
+
     ThirdPersonCamera->SetupAttachment(CameraBoom);
     ThirdPersonCamera->bUsePawnControlRotation = false;
     ThirdPersonCamera->RegisterComponent();
@@ -52,6 +57,11 @@ void URavenCameraSetup::SetupCameras()
         Character,
         TEXT("RavenFirstPersonCamera")
     );
+
+    if (!FirstPersonCamera)
+    {
+        return;
+    }
 
     FirstPersonCamera->SetupAttachment(Character->GetRootComponent());
     FirstPersonCamera->SetRelativeLocation(FirstPersonOffset);
@@ -76,4 +86,9 @@ void URavenCameraSetup::SwitchView()
 
     FirstPersonCamera->SetActive(bIsFirstPerson);
     ThirdPersonCamera->SetActive(!bIsFirstPerson);
+}
+
+bool URavenCameraSetup::IsFirstPerson() const
+{
+    return bIsFirstPerson;
 }
