@@ -1,69 +1,26 @@
-#include "RavenPlayerController.h"
-#include "RavenPlayerCharacter.h"
-#include "RavenPlayerMovement.h"
-#include "GameFramework/Pawn.h"
-#include "Components/InputComponent.h"
+#pragma once
 
-void ARavenPlayerController::SetupInputComponent()
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "RavenPlayerController.generated.h"
+
+UCLASS()
+class RAVENSTRIKE_API ARavenPlayerController : public APlayerController
 {
-    Super::SetupInputComponent();
+    GENERATED_BODY()
 
-    if (InputComponent)
-    {
-        InputComponent->BindAction(
-            "ToggleCamera",
-            IE_Pressed,
-            this,
-            &ARavenPlayerController::ToggleCameraView
-        );
-    }
-}
+protected:
+    virtual void BeginPlay() override;
 
-void ARavenPlayerController::UpdateMovementInput(
-    float ForwardValue,
-    float RightValue
-)
-{
-    APawn* ControlledPawn = GetPawn();
+public:
+    virtual void SetupInputComponent() override;
 
-    if (!ControlledPawn)
-    {
-        return;
-    }
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void UpdateMovementInput(float ForwardValue, float RightValue);
 
-    ControlledPawn->AddMovementInput(
-        ControlledPawn->GetActorForwardVector(),
-        ForwardValue
-    );
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void ToggleCameraView();
 
-    ControlledPawn->AddMovementInput(
-        ControlledPawn->GetActorRightVector(),
-        RightValue
-    );
-
-    ARavenPlayerCharacter* PlayerCharacter =
-        Cast<ARavenPlayerCharacter>(ControlledPawn);
-
-    if (!PlayerCharacter || !PlayerCharacter->PlayerMovement)
-    {
-        return;
-    }
-
-    const bool bAutoSprint =
-        ForwardValue >= AutoSprintThreshold;
-
-    PlayerCharacter->PlayerMovement->SetSprinting(bAutoSprint);
-}
-
-void ARavenPlayerController::ToggleCameraView()
-{
-    ARavenPlayerCharacter* PlayerCharacter =
-        Cast<ARavenPlayerCharacter>(GetPawn());
-
-    if (!PlayerCharacter)
-    {
-        return;
-    }
-
-    PlayerCharacter->ToggleCameraView();
-}
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
+    float AutoSprintThreshold = 0.95f;
+};
