@@ -12,6 +12,10 @@ class RAVENSTRIKE_API URavenPlayerHealth : public UActorComponent
 public:
     URavenPlayerHealth();
 
+protected:
+    virtual void BeginPlay() override;
+
+public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Health")
     float MaxHealth = 100.0f;
 
@@ -24,6 +28,6 @@ public:
     UFUNCTION(BlueprintCallable, Category="Health")
     void Heal(float HealAmount);
 
-    UFUNCTION(BlueprintCallable, Category="Health")
+    UFUNCTION(BlueprintPure, Category="Health")
     bool IsDead() const;
 };
