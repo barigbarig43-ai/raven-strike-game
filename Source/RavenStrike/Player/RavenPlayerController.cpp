@@ -2,6 +2,22 @@
 #include "RavenPlayerCharacter.h"
 #include "RavenPlayerMovement.h"
 #include "GameFramework/Pawn.h"
+#include "Components/InputComponent.h"
+
+void ARavenPlayerController::SetupInputComponent()
+{
+    Super::SetupInputComponent();
+
+    if (InputComponent)
+    {
+        InputComponent->BindAction(
+            "ToggleCamera",
+            IE_Pressed,
+            this,
+            &ARavenPlayerController::ToggleCameraView
+        );
+    }
+}
 
 void ARavenPlayerController::UpdateMovementInput(
     float ForwardValue,
