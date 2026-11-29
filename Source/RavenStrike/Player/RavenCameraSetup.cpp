@@ -1,0 +1,60 @@
+#include "RavenCameraSetup.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/Character.h"
+
+URavenCameraSetup::URavenCameraSetup()
+{
+    PrimaryComponentTick.bCanEverTick = false;
+}
+
+void URavenCameraSetup::SetupCameras()
+{
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!Character || !Character->GetRootComponent())
+    {
+        return;
+    }
+
+    CameraBoom = NewObject<USpringArmComponent>(
+        Character, TEXT("RavenCameraBoom"));
+
+    CameraBoom->SetupAttachment(Character->GetRootComponent());
+    CameraBoom->TargetArmLength = ThirdPersonArmLength;
+    CameraBoom->bUsePawnControlRotation = true;
+    CameraBoom->RegisterComponent();
+
+    ThirdPersonCamera = NewObject<UCameraComponent>(
+        Character, TEXT("RavenThirdPersonCamera"));
+
+    ThirdPersonCamera->SetupAttachment(CameraBoom);
+    ThirdPersonCamera->bUsePawnControlRotation = false;
+    ThirdPersonCamera->RegisterComponent();
+
+    FirstPersonCamera = NewObject<UCameraComponent>(
+        Character, TEXT("RavenFirstPersonCamera"));
+
+    FirstPersonCamera->SetupAttachment(Character->GetRootComponent());
+    FirstPersonCamera->SetRelativeLocation(FirstPersonOffset);
+    FirstPersonCamera->bUsePawnControlRotation = true;
+    FirstPersonCamera->RegisterComponent();
+
+    FirstPersonCamera->SetActive(false);
+    ThirdPersonCamera->SetActive(true);
+
+    bIsFirstPerson = false;
+}
+
+void URavenCameraSetup::SwitchView()
+{
+    if (!FirstPersonCamera || !ThirdPersonCamera)
+    {
+        return;
+    }
+
+    bIsFirstPerson = !bIsFirstPerson;
+
+    FirstPersonCamera->SetActive(bIsFirstPerson);
+    ThirdPersonCamera->SetActive(!bIsFirstPerson);
+}
