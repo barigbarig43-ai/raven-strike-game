@@ -4,6 +4,9 @@
 #include "GameFramework/Character.h"
 #include "RavenPlayerCharacter.generated.h"
 
+class URavenPlayerHealth;
+class URavenPlayerArmor;
+
 UCLASS()
 class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
 {
@@ -17,16 +20,20 @@ protected:
 
 public:
     virtual void Tick(float DeltaTime) override;
+
     virtual void SetupPlayerInputComponent(
-        class UInputComponent* PlayerInputComponent
+        UInputComponent* PlayerInputComponent
     ) override;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float WalkSpeed = 300.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
-    float SprintSpeed = 650.0f;
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float CrouchSpeed = 150.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
+    TObjectPtr<URavenPlayerHealth> PlayerHealth;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
+    TObjectPtr<URavenPlayerArmor> PlayerArmor;
 };
