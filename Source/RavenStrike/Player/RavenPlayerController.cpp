@@ -1,7 +1,7 @@
 #include "RavenPlayerController.h"
+#include "RavenPlayerCharacter.h"
+#include "RavenPlayerMovement.h"
 #include "GameFramework/Pawn.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 
 void ARavenPlayerController::UpdateMovementInput(
     float ForwardValue,
@@ -25,14 +25,16 @@ void ARavenPlayerController::UpdateMovementInput(
         RightValue
     );
 
-    ACharacter* Character = Cast<ACharacter>(ControlledPawn);
+    ARavenPlayerCharacter* PlayerCharacter =
+        Cast<ARavenPlayerCharacter>(ControlledPawn);
 
-    if (Character)
+    if (!PlayerCharacter || !PlayerCharacter->PlayerMovement)
     {
-        const bool bAutoSprint =
-            ForwardValue >= AutoSprintThreshold;
-
-        Character->GetCharacterMovement()->MaxWalkSpeed =
-            bAutoSprint ? 650.0f : 300.0f;
+        return;
     }
+
+    const bool bAutoSprint =
+        ForwardValue >= AutoSprintThreshold;
+
+    PlayerCharacter->PlayerMovement->SetSprinting(bAutoSprint);
 }
