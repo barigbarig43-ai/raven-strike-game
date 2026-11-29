@@ -1,6 +1,6 @@
 #include "RavenWeaponFire.h"
+#include "RavenPlayerHealth.h"
 #include "Engine/World.h"
-#include "DrawDebugHelpers.h"
 #include "GameFramework/Actor.h"
 
 URavenWeaponFire::URavenWeaponFire()
@@ -10,14 +10,9 @@ URavenWeaponFire::URavenWeaponFire()
 
 void URavenWeaponFire::FireWeapon()
 {
-    if (!GetWorld())
-    {
-        return;
-    }
-
     AActor* OwnerActor = GetOwner();
 
-    if (!OwnerActor)
+    if (!GetWorld() || !IsValid(OwnerActor))
     {
         return;
     }
@@ -39,8 +34,26 @@ void URavenWeaponFire::FireWeapon()
         Params
     );
 
-    if (bHit)
+    if (!bHit || !IsValid(HitResult.GetActor()))
     {
-        UE_LOG(LogTemp, Log, TEXT("Weapon hit: %s"), *HitResult.GetActor()->GetName());
+        return;
+    }
+
+    AActor* HitActor = HitResult.GetActor();
+
+    URavenPlayerHealth* TargetHealth =
+        HitActor->FindComponentByClass<URavenPlayerHealth>();
+
+    if (TargetHealth)
+    {
+        TargetHealth->TakeDamage(Damage);
+
+        UE_LOG(
+            LogTemp,
+            Log,
+            TEXT("Weapon hit: %s | Damage: %f"),
+            *HitActor->GetName(),
+            Damage
+        );
     }
 }
