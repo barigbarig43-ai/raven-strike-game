@@ -68,10 +68,21 @@ void URavenCameraSetup::SetupCameras()
     FirstPersonCamera->bUsePawnControlRotation = true;
     FirstPersonCamera->RegisterComponent();
 
-    FirstPersonCamera->SetActive(false);
-    ThirdPersonCamera->SetActive(true);
-
     bIsFirstPerson = false;
+
+    ActivateCurrentCamera();
+}
+
+void URavenCameraSetup::ActivateCurrentCamera()
+{
+    if (!IsValid(FirstPersonCamera) ||
+        !IsValid(ThirdPersonCamera))
+    {
+        return;
+    }
+
+    FirstPersonCamera->SetActive(bIsFirstPerson);
+    ThirdPersonCamera->SetActive(!bIsFirstPerson);
 }
 
 void URavenCameraSetup::SwitchView()
@@ -84,8 +95,7 @@ void URavenCameraSetup::SwitchView()
 
     bIsFirstPerson = !bIsFirstPerson;
 
-    FirstPersonCamera->SetActive(bIsFirstPerson);
-    ThirdPersonCamera->SetActive(!bIsFirstPerson);
+    ActivateCurrentCamera();
 }
 
 bool URavenCameraSetup::IsFirstPerson() const
