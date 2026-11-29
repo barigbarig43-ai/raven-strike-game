@@ -7,6 +7,7 @@
 class URavenPlayerHealth;
 class URavenPlayerArmor;
 class URavenPlayerMovement;
+class URavenCameraSetup;
 
 UCLASS()
 class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
@@ -43,4 +44,7 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenPlayerMovement> PlayerMovement;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
+    TObjectPtr<URavenCameraSetup> PlayerCamera;
 };
