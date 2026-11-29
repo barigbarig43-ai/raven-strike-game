@@ -13,29 +13,35 @@ void URavenWeaponFire::FireWeapon()
 {
     AActor* OwnerActor = GetOwner();
 
-    if (!GetWorld() || !IsValid(OwnerActor))
+    if (!GetWorld() || !IsValid(OwnerActor) || !IsValid(Weapon))
     {
         return;
     }
 
-    ARavenWeaponBase* Weapon =
-        Cast<ARavenWeaponBase>(OwnerActor);
+    const float CurrentTime = GetWorld()->GetTimeSeconds();
 
-    if (!Weapon || !Weapon->Fire())
+    if (CurrentTime - LastFireTime < FireRate)
     {
         return;
     }
+
+    if (!Weapon->Fire())
+    {
+        return;
+    }
+
+    LastFireTime = CurrentTime;
 
     FVector Start = OwnerActor->GetActorLocation();
     FVector Forward = OwnerActor->GetActorForwardVector();
     FVector End = Start + (Forward * WeaponRange);
 
     FHitResult HitResult;
-
     FCollisionQueryParams Params;
     Params.AddIgnoredActor(OwnerActor);
+    Params.AddIgnoredActor(Weapon);
 
-    bool bHit = GetWorld()->LineTraceSingleByChannel(
+    const bool bHit = GetWorld()->LineTraceSingleByChannel(
         HitResult,
         Start,
         End,
@@ -56,5 +62,13 @@ void URavenWeaponFire::FireWeapon()
     if (TargetHealth)
     {
         TargetHealth->TakeDamage(Damage);
+
+        UE_LOG(
+            LogTemp,
+            Log,
+            TEXT("Weapon hit: %s | Damage: %f"),
+            *HitActor->GetName(),
+            Damage
+        );
     }
 }
