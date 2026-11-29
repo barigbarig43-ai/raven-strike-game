@@ -12,6 +12,10 @@ class RAVENSTRIKE_API URavenPlayerArmor : public UActorComponent
 public:
     URavenPlayerArmor();
 
+protected:
+    virtual void BeginPlay() override;
+
+public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Armor")
     float MaxArmor = 100.0f;
 
