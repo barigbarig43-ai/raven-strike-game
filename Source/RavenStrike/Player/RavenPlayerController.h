@@ -10,6 +10,8 @@ class RAVENSTRIKE_API ARavenPlayerController : public APlayerController
     GENERATED_BODY()
 
 public:
+    virtual void SetupInputComponent() override;
+
     UFUNCTION(BlueprintCallable, Category="Movement")
     void UpdateMovementInput(float ForwardValue, float RightValue);
 
