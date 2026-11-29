@@ -1,4 +1,5 @@
 #include "RavenWeaponFire.h"
+#include "RavenWeaponBase.h"
 #include "RavenPlayerHealth.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -13,6 +14,20 @@ void URavenWeaponFire::FireWeapon()
     AActor* OwnerActor = GetOwner();
 
     if (!GetWorld() || !IsValid(OwnerActor))
+    {
+        return;
+    }
+
+    ARavenWeaponBase* Weapon =
+        OwnerActor->FindComponentByClass<ARavenWeaponBase>();
+
+    if (!Weapon)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Weapon not found"));
+        return;
+    }
+
+    if (!Weapon->Fire())
     {
         return;
     }
@@ -51,7 +66,7 @@ void URavenWeaponFire::FireWeapon()
         UE_LOG(
             LogTemp,
             Log,
-            TEXT("Weapon hit: %s | Damage: %f"),
+            TEXT("Hit: %s | Damage: %f"),
             *HitActor->GetName(),
             Damage
         );
