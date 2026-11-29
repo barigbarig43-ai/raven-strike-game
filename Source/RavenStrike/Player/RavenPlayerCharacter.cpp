@@ -1,9 +1,14 @@
 #include "RavenPlayerCharacter.h"
+
 #include "RavenPlayerHealth.h"
 #include "RavenPlayerArmor.h"
 #include "RavenPlayerMovement.h"
 #include "RavenCameraSetup.h"
+
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "Components/InputComponent.h"
+#include "Math/RotationMatrix.h"
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
 {
@@ -58,6 +63,111 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
 )
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    if (!PlayerInputComponent)
+    {
+        return;
+    }
+
+    PlayerInputComponent->BindAxis(
+        "MoveForward",
+        this,
+        &ARavenPlayerCharacter::MoveForward
+    );
+
+    PlayerInputComponent->BindAxis(
+        "MoveRight",
+        this,
+        &ARavenPlayerCharacter::MoveRight
+    );
+
+    PlayerInputComponent->BindAction(
+        "Jump",
+        IE_Pressed,
+        this,
+        &ACharacter::Jump
+    );
+
+    PlayerInputComponent->BindAction(
+        "Jump",
+        IE_Released,
+        this,
+        &ACharacter::StopJumping
+    );
+
+    PlayerInputComponent->BindAction(
+        "Crouch",
+        IE_Pressed,
+        this,
+        &ARavenPlayerCharacter::StartCrouching
+    );
+
+    PlayerInputComponent->BindAction(
+        "Crouch",
+        IE_Released,
+        this,
+        &ARavenPlayerCharacter::StopCrouching
+    );
+}
+
+void ARavenPlayerCharacter::MoveForward(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value))
+    {
+        if (PlayerMovement)
+        {
+            PlayerMovement->SetSprinting(false);
+        }
+
+        return;
+    }
+
+    FRotator ControlRotation = Controller->GetControlRotation();
+    ControlRotation.Pitch = 0.0f;
+    ControlRotation.Roll = 0.0f;
+
+    const FVector Direction =
+        FRotationMatrix(ControlRotation).GetUnitAxis(EAxis::X);
+
+    AddMovementInput(Direction, Value);
+
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetSprinting(Value >= 0.95f);
+    }
+}
+
+void ARavenPlayerCharacter::MoveRight(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value))
+    {
+        return;
+    }
+
+    FRotator ControlRotation = Controller->GetControlRotation();
+    ControlRotation.Pitch = 0.0f;
+    ControlRotation.Roll = 0.0f;
+
+    const FVector Direction =
+        FRotationMatrix(ControlRotation).GetUnitAxis(EAxis::Y);
+
+    AddMovementInput(Direction, Value);
+}
+
+void ARavenPlayerCharacter::StartCrouching()
+{
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetCrouching(true);
+    }
+}
+
+void ARavenPlayerCharacter::StopCrouching()
+{
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetCrouching(false);
+    }
 }
 
 void ARavenPlayerCharacter::ToggleCameraView()
