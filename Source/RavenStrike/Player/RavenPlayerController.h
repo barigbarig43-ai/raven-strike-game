@@ -1,0 +1,18 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "RavenPlayerController.generated.h"
+
+UCLASS()
+class RAVENSTRIKE_API ARavenPlayerController : public APlayerController
+{
+    GENERATED_BODY()
+
+public:
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void UpdateMovementInput(float ForwardValue, float RightValue);
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
+    float AutoSprintThreshold = 0.95f;
+};
