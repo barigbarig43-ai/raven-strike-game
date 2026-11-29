@@ -6,6 +6,7 @@
 
 class URavenPlayerHealth;
 class URavenPlayerArmor;
+class URavenPlayerMovement;
 
 UCLASS()
 class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
@@ -29,6 +30,9 @@ public:
     float WalkSpeed = 300.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
+    float SprintSpeed = 650.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float CrouchSpeed = 150.0f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
@@ -36,4 +40,7 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenPlayerArmor> PlayerArmor;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
+    TObjectPtr<URavenPlayerMovement> PlayerMovement;
 };
