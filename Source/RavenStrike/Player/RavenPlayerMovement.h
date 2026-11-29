@@ -26,4 +26,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Movement")
     void SetCrouching(bool bEnabled);
+
+private:
+    bool bWantsToSprint = false;
 };
