@@ -19,15 +19,9 @@ void URavenWeaponFire::FireWeapon()
     }
 
     ARavenWeaponBase* Weapon =
-        OwnerActor->FindComponentByClass<ARavenWeaponBase>();
+        Cast<ARavenWeaponBase>(OwnerActor);
 
-    if (!Weapon)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Weapon not found"));
-        return;
-    }
-
-    if (!Weapon->Fire())
+    if (!Weapon || !Weapon->Fire())
     {
         return;
     }
@@ -62,13 +56,5 @@ void URavenWeaponFire::FireWeapon()
     if (TargetHealth)
     {
         TargetHealth->TakeDamage(Damage);
-
-        UE_LOG(
-            LogTemp,
-            Log,
-            TEXT("Hit: %s | Damage: %f"),
-            *HitActor->GetName(),
-            Damage
-        );
     }
 }
