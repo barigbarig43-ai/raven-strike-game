@@ -38,3 +38,16 @@ void ARavenPlayerController::UpdateMovementInput(
 
     PlayerCharacter->PlayerMovement->SetSprinting(bAutoSprint);
 }
+
+void ARavenPlayerController::ToggleCameraView()
+{
+    ARavenPlayerCharacter* PlayerCharacter =
+        Cast<ARavenPlayerCharacter>(GetPawn());
+
+    if (!PlayerCharacter)
+    {
+        return;
+    }
+
+    PlayerCharacter->ToggleCameraView();
+}
