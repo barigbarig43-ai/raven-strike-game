@@ -9,6 +9,9 @@ class RAVENSTRIKE_API ARavenPlayerController : public APlayerController
 {
     GENERATED_BODY()
 
+protected:
+    virtual void BeginPlay() override;
+
 public:
     virtual void SetupInputComponent() override;
 
