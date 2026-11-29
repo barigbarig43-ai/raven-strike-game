@@ -18,6 +18,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float WeaponRange = 10000.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float Damage = 25.0f;
+
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void FireWeapon();
 };
