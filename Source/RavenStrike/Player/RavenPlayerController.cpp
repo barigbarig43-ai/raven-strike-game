@@ -1,8 +1,8 @@
 #include "RavenPlayerController.h"
+
 #include "RavenPlayerCharacter.h"
-#include "RavenPlayerMovement.h"
-#include "GameFramework/Pawn.h"
 #include "Components/InputComponent.h"
+#include "GameFramework/Pawn.h"
 
 void ARavenPlayerController::BeginPlay()
 {
@@ -28,52 +28,17 @@ void ARavenPlayerController::SetupInputComponent()
 {
     Super::SetupInputComponent();
 
-    if (InputComponent)
-    {
-        InputComponent->BindAction(
-            "ToggleCamera",
-            IE_Pressed,
-            this,
-            &ARavenPlayerController::ToggleCameraView
-        );
-    }
-}
-
-void ARavenPlayerController::UpdateMovementInput(
-    float ForwardValue,
-    float RightValue
-)
-{
-    APawn* ControlledPawn = GetPawn();
-
-    if (!IsValid(ControlledPawn))
+    if (!InputComponent)
     {
         return;
     }
 
-    ControlledPawn->AddMovementInput(
-        ControlledPawn->GetActorForwardVector(),
-        ForwardValue
+    InputComponent->BindAction(
+        "ToggleCamera",
+        IE_Pressed,
+        this,
+        &ARavenPlayerController::ToggleCameraView
     );
-
-    ControlledPawn->AddMovementInput(
-        ControlledPawn->GetActorRightVector(),
-        RightValue
-    );
-
-    ARavenPlayerCharacter* PlayerCharacter =
-        Cast<ARavenPlayerCharacter>(ControlledPawn);
-
-    if (!IsValid(PlayerCharacter) ||
-        !IsValid(PlayerCharacter->PlayerMovement))
-    {
-        return;
-    }
-
-    const bool bAutoSprint =
-        ForwardValue >= AutoSprintThreshold;
-
-    PlayerCharacter->PlayerMovement->SetSprinting(bAutoSprint);
 }
 
 void ARavenPlayerController::ToggleCameraView()
