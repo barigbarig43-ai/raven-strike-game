@@ -27,6 +27,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Camera")
     void SwitchView();
 
+    UFUNCTION(BlueprintPure, Category="Camera")
+    bool IsFirstPerson() const;
+
 protected:
     UPROPERTY()
     TObjectPtr<UCameraComponent> FirstPersonCamera;
