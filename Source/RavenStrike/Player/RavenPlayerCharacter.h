@@ -8,6 +8,7 @@ class URavenPlayerHealth;
 class URavenPlayerArmor;
 class URavenPlayerMovement;
 class URavenCameraSetup;
+class UInputComponent;
 
 UCLASS()
 class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
@@ -47,6 +48,12 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenCameraSetup> PlayerCamera;
+
+    void MoveForward(float Value);
+    void MoveRight(float Value);
+
+    void StartCrouching();
+    void StopCrouching();
 
     UFUNCTION(BlueprintCallable, Category="Camera")
     void ToggleCameraView();
