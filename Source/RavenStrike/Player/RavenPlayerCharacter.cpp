@@ -1,6 +1,7 @@
 #include "RavenPlayerCharacter.h"
 #include "RavenPlayerHealth.h"
 #include "RavenPlayerArmor.h"
+#include "RavenPlayerMovement.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
@@ -15,6 +16,10 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
         TEXT("PlayerArmor")
     );
 
+    PlayerMovement = CreateDefaultSubobject<URavenPlayerMovement>(
+        TEXT("PlayerMovement")
+    );
+
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
 }
@@ -24,6 +29,13 @@ void ARavenPlayerCharacter::BeginPlay()
     Super::BeginPlay();
 
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+
+    if (PlayerMovement)
+    {
+        PlayerMovement->WalkSpeed = WalkSpeed;
+        PlayerMovement->SprintSpeed = SprintSpeed;
+        PlayerMovement->CrouchSpeed = CrouchSpeed;
+    }
 }
 
 void ARavenPlayerCharacter::Tick(float DeltaTime)
