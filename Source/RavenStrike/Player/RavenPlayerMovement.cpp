@@ -9,20 +9,17 @@ URavenPlayerMovement::URavenPlayerMovement()
 
 void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
+    bWantsToSprint = bEnabled;
+
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character)
-    {
-        return;
-    }
-
-    if (Character->bIsCrouched)
+    if (!Character || Character->bIsCrouched)
     {
         return;
     }
 
     Character->GetCharacterMovement()->MaxWalkSpeed =
-        bEnabled ? SprintSpeed : WalkSpeed;
+        bWantsToSprint ? SprintSpeed : WalkSpeed;
 }
 
 void URavenPlayerMovement::SetCrouching(bool bEnabled)
@@ -46,6 +43,6 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
         Character->UnCrouch();
 
         Character->GetCharacterMovement()->MaxWalkSpeed =
-            WalkSpeed;
+            bWantsToSprint ? SprintSpeed : WalkSpeed;
     }
 }
