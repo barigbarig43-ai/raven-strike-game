@@ -27,6 +27,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Camera")
     void SwitchView();
 
+    UFUNCTION(BlueprintCallable, Category="Camera")
+    void ActivateCurrentCamera();
+
     UFUNCTION(BlueprintPure, Category="Camera")
     bool IsFirstPerson() const;
 
