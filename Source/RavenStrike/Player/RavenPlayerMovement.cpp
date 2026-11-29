@@ -1,4 +1,5 @@
 #include "RavenPlayerMovement.h"
+
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -13,7 +14,12 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character || Character->bIsCrouched)
+    if (!Character)
+    {
+        return;
+    }
+
+    if (Character->bIsCrouched)
     {
         return;
     }
@@ -31,18 +37,22 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
         return;
     }
 
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
     if (bEnabled)
     {
+        bWantsToSprint = false;
+
         Character->Crouch();
 
-        Character->GetCharacterMovement()->MaxWalkSpeed =
-            CrouchSpeed;
+        Movement->MaxWalkSpeed = CrouchSpeed;
     }
     else
     {
         Character->UnCrouch();
 
-        Character->GetCharacterMovement()->MaxWalkSpeed =
+        Movement->MaxWalkSpeed =
             bWantsToSprint ? SprintSpeed : WalkSpeed;
     }
 }
