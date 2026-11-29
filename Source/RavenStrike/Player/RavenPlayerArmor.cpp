@@ -5,6 +5,14 @@ URavenPlayerArmor::URavenPlayerArmor()
     PrimaryComponentTick.bCanEverTick = false;
 }
 
+void URavenPlayerArmor::BeginPlay()
+{
+    Super::BeginPlay();
+
+    MaxArmor = FMath::Max(0.0f, MaxArmor);
+    CurrentArmor = MaxArmor;
+}
+
 float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
 {
     if (DamageAmount <= 0.0f)
@@ -12,7 +20,10 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
         return 0.0f;
     }
 
-    float AbsorbedDamage = FMath::Min(CurrentArmor, DamageAmount);
+    const float AbsorbedDamage = FMath::Min(
+        CurrentArmor,
+        DamageAmount
+    );
 
     CurrentArmor = FMath::Clamp(
         CurrentArmor - AbsorbedDamage,
@@ -20,12 +31,13 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
         MaxArmor
     );
 
-    float RemainingDamage = DamageAmount - AbsorbedDamage;
+    const float RemainingDamage =
+        DamageAmount - AbsorbedDamage;
 
     UE_LOG(
         LogTemp,
         Log,
-        TEXT("Remaining armor: %f"),
+        TEXT("Current Armor: %f"),
         CurrentArmor
     );
 
