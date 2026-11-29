@@ -6,12 +6,17 @@ ARavenWeaponBase::ARavenWeaponBase()
     CurrentAmmo = MagazineCapacity;
 }
 
-void ARavenWeaponBase::Fire()
+bool ARavenWeaponBase::Fire()
 {
     if (CurrentAmmo <= 0)
     {
-        UE_LOG(LogTemp, Warning, TEXT("No Ammo! Reload Required."));
-        return;
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("No Ammo! Reload Required.")
+        );
+
+        return false;
     }
 
     CurrentAmmo--;
@@ -23,6 +28,8 @@ void ARavenWeaponBase::Fire()
         *WeaponName,
         CurrentAmmo
     );
+
+    return true;
 }
 
 void ARavenWeaponBase::ReloadWeapon()
