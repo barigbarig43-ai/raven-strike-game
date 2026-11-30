@@ -3,6 +3,7 @@
 
 #include "RavenWeaponBase.h"
 #include "Player/RavenPlayerCharacter.h"
+#include "Player/RavenPlayerHealth.h"
 #include "Player/RavenCameraSetup.h"
 
 #include "Engine/World.h"
@@ -89,7 +90,7 @@ void URavenWeaponFire::StartFiring()
         return;
     }
 
-    if (Owner->IsLocallyControlled())
+    if (Character->IsLocallyControlled())
     {
         if (IsValid(Weapon) &&
             !Weapon->bIsReloading &&
@@ -189,8 +190,8 @@ void URavenWeaponFire::ApplyLocalRecoil()
         Cast<ARavenPlayerCharacter>(Owner);
 
     if (!IsValid(Owner) ||
-        !Owner->IsLocallyControlled() ||
         !IsValid(Character) ||
+        !Character->IsLocallyControlled() ||
         Character->bIsEliminated)
     {
         if (GetWorld())
