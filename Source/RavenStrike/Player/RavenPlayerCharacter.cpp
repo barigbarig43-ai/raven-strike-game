@@ -113,6 +113,20 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
         this,
         &ARavenPlayerCharacter::StopCrouching
     );
+
+    PlayerInputComponent->BindAction(
+        "Fire",
+        IE_Pressed,
+        this,
+        &ARavenPlayerCharacter::StartWeaponFiring
+    );
+
+    PlayerInputComponent->BindAction(
+        "Fire",
+        IE_Released,
+        this,
+        &ARavenPlayerCharacter::StopWeaponFiring
+    );
 }
 
 void ARavenPlayerCharacter::MoveForward(float Value)
