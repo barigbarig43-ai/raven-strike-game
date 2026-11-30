@@ -75,7 +75,8 @@ void ARavenPlayerCharacter::BeginPlay()
 
         if (IsValid(SpawnedWeapon))
         {
-            WeaponFire->Weapon = SpawnedWeapon;
+            CurrentWeapon = SpawnedWeapon;
+            WeaponFire->Weapon = CurrentWeapon;
         }
     }
 }
@@ -148,6 +149,13 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
         IE_Released,
         this,
         &ARavenPlayerCharacter::StopWeaponFiring
+    );
+
+    PlayerInputComponent->BindAction(
+        "Reload",
+        IE_Pressed,
+        this,
+        &ARavenPlayerCharacter::ReloadWeapon
     );
 }
 
@@ -232,5 +240,14 @@ void ARavenPlayerCharacter::StopWeaponFiring()
     if (WeaponFire)
     {
         WeaponFire->StopFiring();
+    }
+}
+
+void ARavenPlayerCharacter::ReloadWeapon()
+{
+    if (IsValid(CurrentWeapon))
+    {
+        StopWeaponFiring();
+        CurrentWeapon->ReloadWeapon();
     }
 }
