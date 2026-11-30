@@ -20,6 +20,8 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Teams")
     int32 MaxPlayersPerTeam = 5;
 
+    virtual void InitGameState() override;
+
     virtual void PostLogin(APlayerController* NewPlayer) override;
 
     virtual void OnRestartPlayer(AController* NewPlayer) override;
