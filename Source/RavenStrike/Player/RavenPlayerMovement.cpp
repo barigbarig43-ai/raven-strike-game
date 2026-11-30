@@ -45,7 +45,8 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
 
-    if (!Movement || Character->bIsCrouched ||
+    if (!Movement ||
+        Character->bIsCrouched ||
         Movement->IsFalling())
     {
         bWantsToSprint = false;
@@ -85,8 +86,11 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
 
         Character->Crouch();
 
-        Movement->MaxWalkSpeed =
-            FMath::Max(0.0f, CrouchSpeed);
+        if (Character->bIsCrouched)
+        {
+            Movement->MaxWalkSpeed =
+                FMath::Max(0.0f, CrouchSpeed);
+        }
     }
     else
     {
@@ -96,6 +100,7 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
         {
             Movement->MaxWalkSpeed =
                 FMath::Max(0.0f, CrouchSpeed);
+
             return;
         }
 
@@ -145,7 +150,6 @@ void URavenPlayerMovement::StartSliding()
     const float SafeSlideDuration =
         FMath::Max(0.1f, SlideDuration);
 
-    // تأكد من نجاح الانحناء قبل بدء الانزلاق.
     Character->Crouch();
 
     if (!Character->bIsCrouched)
@@ -161,6 +165,7 @@ void URavenPlayerMovement::StartSliding()
     bIsSliding = true;
 
     Movement->GroundFriction = 0.5f;
+
     Movement->BrakingDecelerationWalking = 200.0f;
 
     Movement->Velocity =
