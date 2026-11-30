@@ -218,6 +218,38 @@ void ARavenPlayerCharacter::ServerSetSprinting_Implementation(
     PlayerMovement->SetSprinting(bEnabled);
 }
 
+void ARavenPlayerCharacter::ServerStartSliding_Implementation()
+{
+    if (!HasAuthority() ||
+        !PlayerMovement ||
+        !GetCharacterMovement())
+    {
+        return;
+    }
+
+    UCharacterMovementComponent* Movement =
+        GetCharacterMovement();
+
+    if (Movement->IsFalling() ||
+        !Movement->IsMovingOnGround() ||
+        bIsCrouched)
+    {
+        return;
+    }
+
+    PlayerMovement->StartSliding();
+}
+
+void ARavenPlayerCharacter::ServerStopSliding_Implementation()
+{
+    if (!HasAuthority() || !PlayerMovement)
+    {
+        return;
+    }
+
+    PlayerMovement->StopSliding();
+}
+
 void ARavenPlayerCharacter::SetupPlayerInputComponent(
     UInputComponent* PlayerInputComponent
 )
@@ -384,17 +416,25 @@ void ARavenPlayerCharacter::StopCrouching()
 
 void ARavenPlayerCharacter::StartSliding()
 {
-    if (PlayerMovement)
+    if (HasAuthority())
     {
-        PlayerMovement->StartSliding();
+        ServerStartSliding_Implementation();
+    }
+    else
+    {
+        ServerStartSliding();
     }
 }
 
 void ARavenPlayerCharacter::StopSliding()
 {
-    if (PlayerMovement)
+    if (HasAuthority())
     {
-        PlayerMovement->StopSliding();
+        ServerStopSliding_Implementation();
+    }
+    else
+    {
+        ServerStopSliding();
     }
 }
 
