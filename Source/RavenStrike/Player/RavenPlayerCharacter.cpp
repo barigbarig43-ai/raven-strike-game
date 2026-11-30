@@ -1,4 +1,3 @@
-
 #include "RavenPlayerCharacter.h"
 
 #include "RavenPlayerHealth.h"
@@ -14,10 +13,13 @@
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
 #include "Math/RotationMatrix.h"
+#include "Net/UnrealNetwork.h"
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
+
+    bReplicates = true;
 
     PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(
         TEXT("PlayerHealth")
@@ -45,7 +47,6 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
     {
         Movement->MaxWalkSpeed = WalkSpeed;
         Movement->MaxWalkSpeedCrouched = CrouchSpeed;
-
         Movement->JumpZVelocity = JumpHeight;
         Movement->GravityScale = GravityScale;
         Movement->MaxFallSpeed = FallSpeed;
@@ -62,7 +63,6 @@ void ARavenPlayerCharacter::BeginPlay()
     {
         Movement->MaxWalkSpeed = WalkSpeed;
         Movement->MaxWalkSpeedCrouched = CrouchSpeed;
-
         Movement->JumpZVelocity = JumpHeight;
         Movement->GravityScale = GravityScale;
         Movement->MaxFallSpeed = FallSpeed;
@@ -80,11 +80,13 @@ void ARavenPlayerCharacter::BeginPlay()
         PlayerCamera->SetupCameras();
     }
 
-    if (WeaponFire && GetWorld())
+    if (HasAuthority() && WeaponFire && GetWorld())
     {
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = this;
         SpawnParams.Instigator = this;
+        SpawnParams.SpawnCollisionHandlingOverride =
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
         ARavenWeaponBase* SpawnedWeapon =
             GetWorld()->SpawnActor<ARavenWeaponBase>(
@@ -96,8 +98,7 @@ void ARavenPlayerCharacter::BeginPlay()
 
         if (IsValid(SpawnedWeapon))
         {
-            CurrentWeapon = SpawnedWeapon;
-            WeaponFire->Weapon = CurrentWeapon;
+            EquipWeapon(SpawnedWeapon);
         }
     }
 }
@@ -113,13 +114,56 @@ void ARavenPlayerCharacter::EndPlay(
         WeaponFire->Weapon = nullptr;
     }
 
-    if (IsValid(CurrentWeapon))
+    if (HasAuthority() && IsValid(CurrentWeapon))
     {
         CurrentWeapon->Destroy();
-        CurrentWeapon = nullptr;
     }
 
+    CurrentWeapon = nullptr;
+
     Super::EndPlay(EndPlayReason);
+}
+
+void ARavenPlayerCharacter::GetLifetimeReplicatedProps(
+    TArray<FLifetimeProperty>& OutLifetimeProps
+) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(
+        ARavenPlayerCharacter,
+        CurrentWeapon
+    );
+}
+
+void ARavenPlayerCharacter::EquipWeapon(
+    ARavenWeaponBase* NewWeapon
+)
+{
+    if (!HasAuthority() || !IsValid(NewWeapon))
+    {
+        return;
+    }
+
+    CurrentWeapon = NewWeapon;
+
+    NewWeapon->SetOwner(this);
+    NewWeapon->SetInstigator(this);
+
+    if (WeaponFire)
+    {
+        WeaponFire->Weapon = NewWeapon;
+    }
+
+    ForceNetUpdate();
+}
+
+void ARavenPlayerCharacter::OnRep_CurrentWeapon()
+{
+    if (WeaponFire)
+    {
+        WeaponFire->Weapon = CurrentWeapon;
+    }
 }
 
 void ARavenPlayerCharacter::SetupPlayerInputComponent(
