@@ -1,4 +1,3 @@
-
 #include "RavenWeaponFire.h"
 
 #include "RavenWeaponBase.h"
@@ -13,16 +12,56 @@
 URavenWeaponFire::URavenWeaponFire()
 {
     PrimaryComponentTick.bCanEverTick = false;
+
+    SetIsReplicatedByDefault(true);
 }
 
 void URavenWeaponFire::FireWeapon()
 {
-    PerformFire();
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        PerformFire();
+    }
+    else
+    {
+        ServerFireWeapon();
+    }
 }
 
 void URavenWeaponFire::StartFiring()
 {
-    if (bIsFiring ||
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        ServerStartFiring_Implementation();
+    }
+    else
+    {
+        ServerStartFiring();
+    }
+}
+
+void URavenWeaponFire::StopFiring()
+{
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        ServerStopFiring_Implementation();
+    }
+    else
+    {
+        ServerStopFiring();
+    }
+}
+
+void URavenWeaponFire::ServerFireWeapon_Implementation()
+{
+    PerformFire();
+}
+
+void URavenWeaponFire::ServerStartFiring_Implementation()
+{
+    if (!GetOwner() ||
+        !GetOwner()->HasAuthority() ||
+        bIsFiring ||
         !IsValid(Weapon) ||
         Weapon->bIsReloading ||
         !Weapon->HasAmmo())
@@ -65,7 +104,7 @@ void URavenWeaponFire::StartFiring()
     );
 }
 
-void URavenWeaponFire::StopFiring()
+void URavenWeaponFire::ServerStopFiring_Implementation()
 {
     bIsFiring = false;
 
@@ -84,6 +123,7 @@ void URavenWeaponFire::PerformFire()
 
     if (!World ||
         !IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
         !IsValid(Weapon))
     {
         StopFiring();
@@ -106,8 +146,7 @@ void URavenWeaponFire::PerformFire()
             ? FMath::Max(0.01f, Weapon->FireRate)
             : 0.1f;
 
-    const float CurrentTime =
-        World->GetTimeSeconds();
+    const float CurrentTime = World->GetTimeSeconds();
 
     if (CurrentTime - LastFireTime < SafeFireRate)
     {
@@ -152,14 +191,13 @@ void URavenWeaponFire::PerformFire()
     Params.AddIgnoredActor(OwnerActor);
     Params.AddIgnoredActor(Weapon);
 
-    const bool bHit =
-        World->LineTraceSingleByChannel(
-            HitResult,
-            Start,
-            End,
-            ECC_Visibility,
-            Params
-        );
+    const bool bHit = World->LineTraceSingleByChannel(
+        HitResult,
+        Start,
+        End,
+        ECC_Visibility,
+        Params
+    );
 
     if (!Weapon->Fire())
     {
