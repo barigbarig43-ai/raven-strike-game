@@ -21,13 +21,56 @@ void ARavenGameState::SetWinningTeam(int32 TeamId)
 
     ForceNetUpdate();
 
-    // تشغيل الحدث على الخادم أيضًا.
     OnMatchFinished(WinningTeamId);
+}
+
+void ARavenGameState::SetTeamAliveCount(
+    int32 TeamId,
+    int32 AliveCount
+)
+{
+    if (!HasAuthority() || TeamId <= 0)
+    {
+        return;
+    }
+
+    FTeamAliveCount* ExistingCount = TeamAliveCounts.FindByPredicate(
+        [TeamId](const FTeamAliveCount& Entry)
+        {
+            return Entry.TeamId == TeamId;
+        }
+    );
+
+    if (ExistingCount)
+    {
+        ExistingCount->AlivePlayers = FMath::Max(0, AliveCount);
+    }
+    else
+    {
+        FTeamAliveCount NewCount;
+        NewCount.TeamId = TeamId;
+        NewCount.AlivePlayers = FMath::Max(0, AliveCount);
+
+        TeamAliveCounts.Add(NewCount);
+    }
+
+    ForceNetUpdate();
+}
+
+int32 ARavenGameState::GetTeamAliveCount(int32 TeamId) const
+{
+    const FTeamAliveCount* FoundCount = TeamAliveCounts.FindByPredicate(
+        [TeamId](const FTeamAliveCount& Entry)
+        {
+            return Entry.TeamId == TeamId;
+        }
+    );
+
+    return FoundCount ? FoundCount->AlivePlayers : 0;
 }
 
 void ARavenGameState::OnRep_WinningTeamId()
 {
-    // تتم مزامنة رقم الفريق الفائز عبر الشبكة.
 }
 
 void ARavenGameState::OnRep_MatchEnded()
@@ -56,4 +99,5 @@ void ARavenGameState::GetLifetimeReplicatedProps(
 
     DOREPLIFETIME(ARavenGameState, WinningTeamId);
     DOREPLIFETIME(ARavenGameState, bMatchEnded);
+    DOREPLIFETIME(ARavenGameState, TeamAliveCounts);
 }
