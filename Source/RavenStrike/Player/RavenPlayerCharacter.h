@@ -28,6 +28,8 @@ protected:
         const EEndPlayReason::Type EndPlayReason
     ) override;
 
+    virtual void PawnClientRestart() override;
+
     UFUNCTION()
     void OnRep_CurrentWeapon();
 
