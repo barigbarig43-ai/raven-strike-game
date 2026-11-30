@@ -1,7 +1,9 @@
+
 #include "RavenPlayerMovement.h"
 
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Engine/World.h"
 
 URavenPlayerMovement::URavenPlayerMovement()
 {
@@ -12,7 +14,15 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character)
+    if (!Character || bIsSliding)
+    {
+        return;
+    }
+
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
+    if (!Movement)
     {
         return;
     }
@@ -25,14 +35,6 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 
     bWantsToSprint = bEnabled;
 
-    UCharacterMovementComponent* Movement =
-        Character->GetCharacterMovement();
-
-    if (!Movement)
-    {
-        return;
-    }
-
     Movement->MaxWalkSpeed =
         bWantsToSprint ? SprintSpeed : WalkSpeed;
 }
@@ -41,7 +43,7 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character)
+    if (!Character || bIsSliding)
     {
         return;
     }
@@ -69,4 +71,102 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
         Movement->MaxWalkSpeed =
             bWantsToSprint ? SprintSpeed : WalkSpeed;
     }
+}
+
+void URavenPlayerMovement::StartSliding()
+{
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!Character || bIsSliding || !GetWorld())
+    {
+        return;
+    }
+
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
+    if (!Movement ||
+        Movement->IsFalling() ||
+        !bWantsToSprint ||
+        Character->bIsCrouched)
+    {
+        return;
+    }
+
+    const FVector HorizontalVelocity(
+        Movement->Velocity.X,
+        Movement->Velocity.Y,
+        0.0f
+    );
+
+    if (HorizontalVelocity.Size() < SprintSpeed * 0.5f)
+    {
+        return;
+    }
+
+    bIsSliding = true;
+    bWantsToSprint = false;
+
+    Character->Crouch();
+
+    Movement->GroundFriction = 0.5f;
+    Movement->BrakingDecelerationWalking = 200.0f;
+
+    Movement->Velocity =
+        HorizontalVelocity.GetSafeNormal() * SlideSpeed;
+
+    Movement->MaxWalkSpeed = SlideSpeed;
+
+    GetWorld()->GetTimerManager().SetTimer(
+        SlideTimerHandle,
+        this,
+        &URavenPlayerMovement::FinishSliding,
+        FMath::Max(0.1f, SlideDuration),
+        false
+    );
+}
+
+void URavenPlayerMovement::StopSliding()
+{
+    if (!bIsSliding)
+    {
+        return;
+    }
+
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            SlideTimerHandle
+        );
+    }
+
+    FinishSliding();
+}
+
+void URavenPlayerMovement::FinishSliding()
+{
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!Character)
+    {
+        bIsSliding = false;
+        return;
+    }
+
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
+    bIsSliding = false;
+
+    if (!Movement)
+    {
+        return;
+    }
+
+    Movement->GroundFriction = 8.0f;
+    Movement->BrakingDecelerationWalking = 2048.0f;
+
+    Character->UnCrouch();
+
+    Movement->MaxWalkSpeed = WalkSpeed;
 }
