@@ -1,5 +1,7 @@
 #include "RavenWeaponDamage.h"
-#include "Kismet/GameplayStatics.h"
+
+#include "Player/RavenPlayerHealth.h"
+#include "GameFramework/Actor.h"
 
 URavenWeaponDamage::URavenWeaponDamage()
 {
@@ -8,23 +10,26 @@ URavenWeaponDamage::URavenWeaponDamage()
 
 void URavenWeaponDamage::ApplyWeaponDamage(AActor* TargetActor)
 {
-    if (!IsValid(TargetActor))
+    if (!IsValid(TargetActor) || BaseDamage <= 0.0f)
     {
         return;
     }
 
-    UGameplayStatics::ApplyDamage(
-        TargetActor,
-        BaseDamage,
-        GetOwner() ? GetOwner()->GetInstigatorController() : nullptr,
-        GetOwner(),
-        nullptr
-    );
+    URavenPlayerHealth* TargetHealth =
+        TargetActor->FindComponentByClass<URavenPlayerHealth>();
+
+    if (!TargetHealth)
+    {
+        return;
+    }
+
+    TargetHealth->TakeDamage(BaseDamage);
 
     UE_LOG(
         LogTemp,
         Log,
-        TEXT("Weapon damage applied: %s"),
-        *TargetActor->GetName()
+        TEXT("Weapon damage applied: %s | Damage: %f"),
+        *TargetActor->GetName(),
+        BaseDamage
     );
 }
