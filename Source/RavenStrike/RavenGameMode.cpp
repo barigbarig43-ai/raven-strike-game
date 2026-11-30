@@ -1,6 +1,7 @@
 
 #include "RavenGameMode.h"
 
+#include "RavenGameState.h"
 #include "Player/RavenPlayerCharacter.h"
 #include "Player/RavenPlayerController.h"
 
@@ -11,6 +12,7 @@ ARavenGameMode::ARavenGameMode()
 {
     DefaultPawnClass = ARavenPlayerCharacter::StaticClass();
     PlayerControllerClass = ARavenPlayerController::StaticClass();
+    GameStateClass = ARavenGameState::StaticClass();
 
     MaxPlayersPerTeam = 5;
 }
@@ -72,7 +74,6 @@ int32 ARavenGameMode::AssignPlayerToTeam(
         return 0;
     }
 
-    // البحث عن فريق لديه مساحة للاعب جديد.
     for (auto& Team : Teams)
     {
         int32 ValidMembers = 0;
@@ -93,7 +94,6 @@ int32 ARavenGameMode::AssignPlayerToTeam(
         }
     }
 
-    // إنشاء فريق جديد عند امتلاء الفرق الموجودة.
     const int32 NewTeamId = NextTeamId++;
 
     TArray<TWeakObjectPtr<ARavenPlayerCharacter>> NewTeam;
@@ -211,7 +211,6 @@ void ARavenGameMode::CheckForWinner()
     int32 AliveTeamCount = 0;
     int32 WinningTeamId = 0;
 
-    // حساب الفرق التي لا يزال لديها لاعب حي.
     for (const auto& Team : Teams)
     {
         if (TeamHasAlivePlayers(Team.Key))
@@ -221,7 +220,6 @@ void ARavenGameMode::CheckForWinner()
         }
     }
 
-    // لا يوجد فريق حي.
     if (AliveTeamCount == 0)
     {
         bWinnerDeclared = true;
@@ -235,10 +233,15 @@ void ARavenGameMode::CheckForWinner()
         return;
     }
 
-    // بقي فريق واحد فقط.
     if (AliveTeamCount == 1)
     {
         bWinnerDeclared = true;
+
+        if (ARavenGameState* MatchState =
+            Cast<ARavenGameState>(GameState))
+        {
+            MatchState->SetWinningTeam(WinningTeamId);
+        }
 
         UE_LOG(
             LogTemp,
