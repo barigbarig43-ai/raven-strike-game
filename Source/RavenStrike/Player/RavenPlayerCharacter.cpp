@@ -24,11 +24,25 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
 
     bReplicates = true;
 
-    PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(TEXT("PlayerHealth"));
-    PlayerArmor = CreateDefaultSubobject<URavenPlayerArmor>(TEXT("PlayerArmor"));
-    PlayerMovement = CreateDefaultSubobject<URavenPlayerMovement>(TEXT("PlayerMovement"));
-    PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(TEXT("PlayerCamera"));
-    WeaponFire = CreateDefaultSubobject<URavenWeaponFire>(TEXT("WeaponFire"));
+    PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(
+        TEXT("PlayerHealth")
+    );
+
+    PlayerArmor = CreateDefaultSubobject<URavenPlayerArmor>(
+        TEXT("PlayerArmor")
+    );
+
+    PlayerMovement = CreateDefaultSubobject<URavenPlayerMovement>(
+        TEXT("PlayerMovement")
+    );
+
+    PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(
+        TEXT("PlayerCamera")
+    );
+
+    WeaponFire = CreateDefaultSubobject<URavenWeaponFire>(
+        TEXT("WeaponFire")
+    );
 
     UCharacterMovementComponent* Movement = GetCharacterMovement();
 
@@ -46,7 +60,8 @@ void ARavenPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
 
-    UCharacterMovementComponent* Movement = GetCharacterMovement();
+    UCharacterMovementComponent* Movement =
+        GetCharacterMovement();
 
     if (Movement)
     {
@@ -77,12 +92,17 @@ void ARavenPlayerCharacter::BeginPlay()
         );
     }
 
-    if (HasAuthority() && WeaponFire && GetWorld())
+    // إنشاء السلاح الافتراضي للاعب الجديد فقط.
+    if (HasAuthority() &&
+        WeaponFire &&
+        GetWorld() &&
+        !bSkipDefaultWeaponSpawn)
     {
         FActorSpawnParameters SpawnParams;
 
         SpawnParams.Owner = this;
         SpawnParams.Instigator = this;
+
         SpawnParams.SpawnCollisionHandlingOverride =
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
@@ -104,6 +124,129 @@ void ARavenPlayerCharacter::BeginPlay()
     {
         ApplyEliminationState();
     }
+}
+
+void ARavenPlayerCharacter::SetSkipDefaultWeaponSpawn(bool bSkip)
+{
+    bSkipDefaultWeaponSpawn = bSkip;
+}
+
+bool ARavenPlayerCharacter::RestorePlayerState(
+    int32 SavedTeamId,
+    float SavedHealth,
+    float SavedArmor,
+    int32 SavedCurrentAmmo,
+    int32 SavedReserveAmmo,
+    const FVector& SavedLocation,
+    const FRotator& SavedRotation
+)
+{
+    if (!HasAuthority() ||
+        bIsEliminated ||
+        SavedTeamId <= 0 ||
+        !FMath::IsFinite(SavedHealth) ||
+        !FMath::IsFinite(SavedArmor) ||
+        !FMath::IsFinite(SavedLocation.X) ||
+        !FMath::IsFinite(SavedLocation.Y) ||
+        !FMath::IsFinite(SavedLocation.Z) ||
+        !FMath::IsFinite(SavedRotation.Pitch) ||
+        !FMath::IsFinite(SavedRotation.Yaw) ||
+        !FMath::IsFinite(SavedRotation.Roll))
+    {
+        return false;
+    }
+
+    // التأكد من وجود المكونات والسلاح قبل تغيير الحالة.
+    if (!PlayerHealth ||
+        !PlayerArmor ||
+        !WeaponFire ||
+        !IsValid(CurrentWeapon))
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("RAVEN STRIKE: Restore failed. Required components or weapon are missing.")
+        );
+
+        return false;
+    }
+
+    if (SavedHealth <= 0.0f)
+    {
+        return false;
+    }
+
+    // إيقاف أي نشاط سابق للسلاح.
+    WeaponFire->StopFiring();
+    CurrentWeapon->CancelReload();
+
+    // استعادة الموقع.
+    const bool bLocationRestored = SetActorLocation(
+        SavedLocation,
+        false,
+        nullptr,
+        ETeleportType::TeleportPhysics
+    );
+
+    if (!bLocationRestored)
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("RAVEN STRIKE: Could not restore player location.")
+        );
+
+        return false;
+    }
+
+    SetActorRotation(
+        SavedRotation,
+        ETeleportType::TeleportPhysics
+    );
+
+    // استعادة الفريق.
+    TeamId = SavedTeamId;
+
+    // استعادة الصحة والدرع.
+    PlayerHealth->RestoreHealth(SavedHealth);
+    PlayerArmor->RestoreArmor(SavedArmor);
+
+    // استعادة الذخيرة.
+    CurrentWeapon->RestoreWeaponState(
+        SavedCurrentAmmo,
+        SavedReserveAmmo
+    );
+
+    // مزامنة السلاح مع مكون إطلاق النار.
+    WeaponFire->Weapon = CurrentWeapon;
+
+    // إلغاء أي حالة حركة مؤقتة.
+    bSprintRequested = false;
+
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetSprinting(false);
+        PlayerMovement->StopSliding();
+        PlayerMovement->SetCrouching(false);
+    }
+
+    if (UCharacterMovementComponent* Movement =
+        GetCharacterMovement())
+    {
+        Movement->StopMovementImmediately();
+        Movement->SetMovementMode(MOVE_Walking);
+    }
+
+    ForceNetUpdate();
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("RAVEN STRIKE: Player state restored. Team: %d"),
+        TeamId
+    );
+
+    return true;
 }
 
 void ARavenPlayerCharacter::PawnClientRestart()
