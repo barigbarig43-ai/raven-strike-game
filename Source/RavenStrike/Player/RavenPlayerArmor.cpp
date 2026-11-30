@@ -1,3 +1,4 @@
+
 #include "RavenPlayerArmor.h"
 
 URavenPlayerArmor::URavenPlayerArmor()
@@ -42,4 +43,9 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
     );
 
     return RemainingDamage;
+}
+
+bool URavenPlayerArmor::HasArmor() const
+{
+    return CurrentArmor > 0.0f;
 }
