@@ -20,6 +20,11 @@ ARavenGameMode::ARavenGameMode()
 void ARavenGameMode::PostLogin(APlayerController* NewPlayer)
 {
     Super::PostLogin(NewPlayer);
+}
+
+void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
+{
+    Super::OnRestartPlayer(NewPlayer);
 
     if (!HasAuthority() || !IsValid(NewPlayer))
     {
@@ -34,9 +39,15 @@ void ARavenGameMode::PostLogin(APlayerController* NewPlayer)
         UE_LOG(
             LogTemp,
             Warning,
-            TEXT("RAVEN STRIKE: Player pawn is not ready for team assignment.")
+            TEXT("RAVEN STRIKE: Player pawn is not ready.")
         );
 
+        return;
+    }
+
+    // منع تسجيل اللاعب في فريق جديد عند إعادة تشغيل شخصيته.
+    if (Player->TeamId > 0)
+    {
         return;
     }
 
@@ -58,7 +69,7 @@ void ARavenGameMode::PostLogin(APlayerController* NewPlayer)
     UE_LOG(
         LogTemp,
         Log,
-        TEXT("RAVEN STRIKE: Player joined Team %d."),
+        TEXT("RAVEN STRIKE: Player assigned to Team %d."),
         AssignedTeamId
     );
 
