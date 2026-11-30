@@ -45,30 +45,31 @@ void URavenWeaponFire::StartFiring()
     const float SafeFireRate =
         FMath::Max(0.01f, Weapon->FireRate);
 
-    if (GetWorld())
-    {
-        GetWorld()->GetTimerManager().SetTimer(
-            FireTimerHandle,
-            this,
-            &URavenWeaponFire::PerformFire,
-            SafeFireRate,
-            true,
-            SafeFireRate
-        );
-    }
-    else
+    UWorld* World = GetWorld();
+
+    if (!World)
     {
         StopFiring();
+        return;
     }
+
+    World->GetTimerManager().SetTimer(
+        FireTimerHandle,
+        this,
+        &URavenWeaponFire::PerformFire,
+        SafeFireRate,
+        true,
+        SafeFireRate
+    );
 }
 
 void URavenWeaponFire::StopFiring()
 {
     bIsFiring = false;
 
-    if (GetWorld())
+    if (UWorld* World = GetWorld())
     {
-        GetWorld()->GetTimerManager().ClearTimer(
+        World->GetTimerManager().ClearTimer(
             FireTimerHandle
         );
     }
@@ -77,8 +78,9 @@ void URavenWeaponFire::StopFiring()
 void URavenWeaponFire::PerformFire()
 {
     AActor* OwnerActor = GetOwner();
+    UWorld* World = GetWorld();
 
-    if (!GetWorld() ||
+    if (!World ||
         !IsValid(OwnerActor) ||
         !IsValid(Weapon))
     {
@@ -92,11 +94,14 @@ void URavenWeaponFire::PerformFire()
         return;
     }
 
-    const float CurrentTime =
-        GetWorld()->GetTimeSeconds();
+    const float SafeWeaponRange =
+        FMath::Max(1.0f, WeaponRange);
 
     const float SafeFireRate =
         FMath::Max(0.01f, Weapon->FireRate);
+
+    const float CurrentTime =
+        World->GetTimeSeconds();
 
     if (CurrentTime - LastFireTime < SafeFireRate)
     {
@@ -131,7 +136,7 @@ void URavenWeaponFire::PerformFire()
     }
 
     const FVector End =
-        Start + (AimRotation.Vector() * WeaponRange);
+        Start + (AimRotation.Vector() * SafeWeaponRange);
 
     FHitResult HitResult;
 
@@ -140,7 +145,7 @@ void URavenWeaponFire::PerformFire()
     Params.AddIgnoredActor(Weapon);
 
     const bool bHit =
-        GetWorld()->LineTraceSingleByChannel(
+        World->LineTraceSingleByChannel(
             HitResult,
             Start,
             End,
