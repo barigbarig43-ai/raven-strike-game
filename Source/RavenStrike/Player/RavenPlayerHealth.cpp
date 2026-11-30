@@ -42,6 +42,36 @@ void URavenPlayerHealth::GetLifetimeReplicatedProps(
     DOREPLIFETIME(URavenPlayerHealth, CurrentHealth);
 }
 
+void URavenPlayerHealth::RestoreHealth(float SavedHealth)
+{
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
+        !FMath::IsFinite(SavedHealth))
+    {
+        return;
+    }
+
+    if (!FMath::IsFinite(MaxHealth))
+    {
+        MaxHealth = 100.0f;
+    }
+
+    MaxHealth = FMath::Max(1.0f, MaxHealth);
+
+    CurrentHealth = FMath::Clamp(
+        SavedHealth,
+        0.0f,
+        MaxHealth
+    );
+
+    // لا نطلق حدث الموت أثناء الاستعادة.
+    bDeathEventTriggered = CurrentHealth <= 0.0f;
+
+    OwnerActor->ForceNetUpdate();
+}
+
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
     AActor* OwnerActor = GetOwner();
@@ -99,6 +129,8 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
 
         OnPlayerDied.Broadcast();
     }
+
+    OwnerActor->ForceNetUpdate();
 }
 
 void URavenPlayerHealth::Heal(float HealAmount)
@@ -131,6 +163,8 @@ void URavenPlayerHealth::Heal(float HealAmount)
         0.0f,
         MaxHealth
     );
+
+    OwnerActor->ForceNetUpdate();
 }
 
 bool URavenPlayerHealth::IsDead() const
