@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -39,6 +40,9 @@ private:
 
     UFUNCTION(Server, Reliable)
     void ServerSetSprinting(bool bEnabled);
+
+    UFUNCTION(Server, Reliable)
+    void ServerSetCrouching(bool bEnabled);
 
 public:
     virtual void SetupPlayerInputComponent(
