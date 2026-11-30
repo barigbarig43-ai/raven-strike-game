@@ -53,6 +53,11 @@ void ARavenMatchHUD::DrawTeamInformation()
         return;
     }
 
+    ARavenGameState* MatchState =
+        GetWorld()
+        ? GetWorld()->GetGameState<ARavenGameState>()
+        : nullptr;
+
     const FString TeamText = FString::Printf(
         TEXT("TEAM: %d"),
         Player->TeamId
@@ -67,6 +72,27 @@ void ARavenMatchHUD::DrawTeamInformation()
         1.2f,
         false
     );
+
+    if (IsValid(MatchState) && Player->TeamId > 0)
+    {
+        const int32 AliveCount =
+            MatchState->GetTeamAliveCount(Player->TeamId);
+
+        const FString AliveText = FString::Printf(
+            TEXT("TEAM ALIVE: %d / 5"),
+            AliveCount
+        );
+
+        DrawText(
+            AliveText,
+            FLinearColor::Green,
+            40.0f,
+            120.0f,
+            nullptr,
+            1.2f,
+            false
+        );
+    }
 }
 
 void ARavenMatchHUD::DrawWinnerInformation()
