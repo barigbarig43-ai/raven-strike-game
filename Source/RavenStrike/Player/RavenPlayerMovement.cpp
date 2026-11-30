@@ -145,14 +145,20 @@ void URavenPlayerMovement::StartSliding()
     const float SafeSlideDuration =
         FMath::Max(0.1f, SlideDuration);
 
+    // تأكد من نجاح الانحناء قبل بدء الانزلاق.
+    Character->Crouch();
+
+    if (!Character->bIsCrouched)
+    {
+        return;
+    }
+
     PreviousGroundFriction = Movement->GroundFriction;
 
     PreviousBrakingDeceleration =
         Movement->BrakingDecelerationWalking;
 
     bIsSliding = true;
-
-    Character->Crouch();
 
     Movement->GroundFriction = 0.5f;
     Movement->BrakingDecelerationWalking = 200.0f;
