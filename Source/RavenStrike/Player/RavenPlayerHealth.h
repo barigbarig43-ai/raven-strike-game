@@ -22,14 +22,18 @@ private:
     bool bDeathEventTriggered = false;
 
 public:
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Health")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Health", Replicated)
     float MaxHealth = 100.0f;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health", Replicated)
     float CurrentHealth = 100.0f;
 
     UPROPERTY(BlueprintAssignable, Category="Health")
     FOnPlayerDied OnPlayerDied;
+
+    virtual void GetLifetimeReplicatedProps(
+        TArray<FLifetimeProperty>& OutLifetimeProps
+    ) const override;
 
     UFUNCTION(BlueprintCallable, Category="Health")
     void TakeDamage(float DamageAmount);
