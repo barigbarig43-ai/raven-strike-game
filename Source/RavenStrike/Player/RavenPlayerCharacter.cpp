@@ -38,15 +38,31 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
         TEXT("WeaponFire")
     );
 
-    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
-    GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
+    UCharacterMovementComponent* Movement = GetCharacterMovement();
+
+    Movement->MaxWalkSpeed = WalkSpeed;
+    Movement->MaxWalkSpeedCrouched = CrouchSpeed;
+
+    Movement->JumpZVelocity = JumpHeight;
+    Movement->GravityScale = GravityScale;
+    Movement->MaxFallSpeed = FallSpeed;
 }
 
 void ARavenPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
 
-    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+    UCharacterMovementComponent* Movement = GetCharacterMovement();
+
+    if (Movement)
+    {
+        Movement->MaxWalkSpeed = WalkSpeed;
+        Movement->MaxWalkSpeedCrouched = CrouchSpeed;
+
+        Movement->JumpZVelocity = JumpHeight;
+        Movement->GravityScale = GravityScale;
+        Movement->MaxFallSpeed = FallSpeed;
+    }
 
     if (PlayerMovement)
     {
