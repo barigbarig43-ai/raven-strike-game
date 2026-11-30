@@ -82,21 +82,26 @@ void URavenWeaponFire::StartFiring()
 
     if (Owner->IsLocallyControlled())
     {
-        ApplyLocalRecoil();
-
-        if (GetWorld() && IsValid(Weapon))
+        if (IsValid(Weapon) &&
+            !Weapon->bIsReloading &&
+            Weapon->CurrentAmmo > 0)
         {
-            const float SafeFireRate =
-                FMath::Max(0.01f, Weapon->FireRate);
+            ApplyLocalRecoil();
 
-            GetWorld()->GetTimerManager().SetTimer(
-                LocalRecoilTimerHandle,
-                this,
-                &URavenWeaponFire::ApplyLocalRecoil,
-                SafeFireRate,
-                true,
-                SafeFireRate
-            );
+            if (GetWorld())
+            {
+                const float SafeFireRate =
+                    FMath::Max(0.01f, Weapon->FireRate);
+
+                GetWorld()->GetTimerManager().SetTimer(
+                    LocalRecoilTimerHandle,
+                    this,
+                    &URavenWeaponFire::ApplyLocalRecoil,
+                    SafeFireRate,
+                    true,
+                    SafeFireRate
+                );
+            }
         }
     }
 
@@ -179,7 +184,14 @@ void URavenWeaponFire::ApplyLocalRecoil()
         return;
     }
 
-    if (!bIsFiring)
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Character) ||
+        !Character->PlayerCamera ||
+        !IsValid(Weapon) ||
+        Weapon->bIsReloading ||
+        Weapon->CurrentAmmo <= 0)
     {
         if (GetWorld())
         {
@@ -188,15 +200,6 @@ void URavenWeaponFire::ApplyLocalRecoil()
             );
         }
 
-        return;
-    }
-
-    ARavenPlayerCharacter* Character =
-        Cast<ARavenPlayerCharacter>(Owner);
-
-    if (!IsValid(Character) ||
-        !Character->PlayerCamera)
-    {
         return;
     }
 
