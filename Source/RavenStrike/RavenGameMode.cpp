@@ -45,7 +45,10 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
         return;
     }
 
-    // منع تسجيل اللاعب في فريق جديد عند إعادة تشغيل شخصيته.
+    // حفظ مرجع الشخصية المرتبطة بوحدة التحكم.
+    PlayerCharacters.Add(NewPlayer, Player);
+
+    // منع إنشاء فريق جديد للاعب لديه فريق بالفعل.
     if (Player->TeamId > 0)
     {
         return;
@@ -175,9 +178,15 @@ void ARavenGameMode::Logout(AController* Exiting)
 {
     if (HasAuthority() && IsValid(Exiting))
     {
-        ARavenPlayerCharacter* Player =
-            Cast<ARavenPlayerCharacter>(Exiting->GetPawn());
+        const TWeakObjectPtr<AController> ControllerKey(Exiting);
 
+        TWeakObjectPtr<ARavenPlayerCharacter>* FoundPlayer =
+            PlayerCharacters.Find(ControllerKey);
+
+        ARavenPlayerCharacter* Player =
+            FoundPlayer ? FoundPlayer->Get() : nullptr;
+
+        // استخدام الشخصية المحفوظة حتى لو فقدت وحدة التحكم امتلاكها.
         if (IsValid(Player))
         {
             AlivePlayers.Remove(Player);
@@ -188,7 +197,9 @@ void ARavenGameMode::Logout(AController* Exiting)
             if (TeamMembers)
             {
                 TeamMembers->RemoveAll(
-                    [Player](const TWeakObjectPtr<ARavenPlayerCharacter>& Member)
+                    [Player](
+                        const TWeakObjectPtr<ARavenPlayerCharacter>& Member
+                    )
                     {
                         return !Member.IsValid()
                             || Member.Get() == Player;
@@ -199,10 +210,12 @@ void ARavenGameMode::Logout(AController* Exiting)
             UE_LOG(
                 LogTemp,
                 Log,
-                TEXT("RAVEN STRIKE: Player left Team %d."),
+                TEXT("RAVEN STRIKE: Player disconnected from Team %d."),
                 Player->TeamId
             );
         }
+
+        PlayerCharacters.Remove(ControllerKey);
     }
 
     Super::Logout(Exiting);
