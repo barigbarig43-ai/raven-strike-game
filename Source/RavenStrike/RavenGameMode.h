@@ -6,8 +6,45 @@
 #include "RavenGameMode.generated.h"
 
 class ARavenPlayerCharacter;
+class ARavenWeaponBase;
 class APlayerController;
 class AController;
+
+// بيانات السلاح المحفوظة لإعادة الاتصال.
+USTRUCT(BlueprintType)
+struct FPlayerWeaponSnapshot
+{
+    GENERATED_BODY()
+
+    // فئة السلاح الأصلية لاستعادة النوع نفسه.
+    UPROPERTY()
+    TSubclassOf<ARavenWeaponBase> WeaponClass = nullptr;
+
+    UPROPERTY()
+    FString WeaponName = TEXT("AK");
+
+    UPROPERTY()
+    int32 MagazineCapacity = 30;
+
+    UPROPERTY()
+    int32 CurrentAmmo = 30;
+
+    UPROPERTY()
+    int32 ReserveAmmo = 120;
+
+    UPROPERTY()
+    float Damage = 25.0f;
+
+    UPROPERTY()
+    float FireRate = 0.1f;
+
+    UPROPERTY()
+    float ReloadDuration = 2.0f;
+
+    // صلاحية بيانات السلاح.
+    UPROPERTY()
+    bool bIsValid = false;
+};
 
 // بيانات اللاعب المحفوظة عند انقطاع الاتصال.
 USTRUCT(BlueprintType)
@@ -27,17 +64,13 @@ struct FPlayerReconnectSnapshot
     UPROPERTY()
     bool bWasEliminated = false;
 
+    // هل كان اللاعب يمتلك سلاحاً؟
     UPROPERTY()
     bool bHadWeapon = false;
 
+    // جميع بيانات السلاح.
     UPROPERTY()
-    FString WeaponName = TEXT("AK");
-
-    UPROPERTY()
-    int32 CurrentAmmo = 30;
-
-    UPROPERTY()
-    int32 ReserveAmmo = 120;
+    FPlayerWeaponSnapshot Weapon;
 
     UPROPERTY()
     FVector Location = FVector::ZeroVector;
@@ -120,13 +153,13 @@ private:
         TWeakObjectPtr<ARavenPlayerCharacter>
     > PlayerCharacters;
 
-    // بيانات اللاعب المحفوظة، بمفتاح معرف الحساب الموثق.
+    // بيانات اللاعب المحفوظة بمفتاح معرف الحساب الموثق.
     TMap<FString, FPlayerReconnectSnapshot> ReconnectSnapshots;
 
     // وقت انتهاء مهلة إعادة الاتصال لكل حساب.
     TMap<FString, double> ReconnectExpiryTimes;
 
-    // عضوية الفريق وحالة الإقصاء مستقلة عن شخصية اللاعب.
+    // عضوية الفريق مستقلة عن شخصية اللاعب.
     TMap<FString, FPlayerTeamMembership> AccountTeamMemberships;
 
     int32 NextTeamId = 1;
