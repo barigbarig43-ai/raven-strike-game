@@ -92,33 +92,9 @@ void ARavenPlayerCharacter::BeginPlay()
         );
     }
 
-    // إنشاء السلاح الافتراضي للاعب الجديد فقط.
-    if (HasAuthority() &&
-        WeaponFire &&
-        GetWorld() &&
-        !bSkipDefaultWeaponSpawn)
-    {
-        FActorSpawnParameters SpawnParams;
-
-        SpawnParams.Owner = this;
-        SpawnParams.Instigator = this;
-
-        SpawnParams.SpawnCollisionHandlingOverride =
-            ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-        ARavenWeaponBase* SpawnedWeapon =
-            GetWorld()->SpawnActor<ARavenWeaponBase>(
-                ARavenWeaponBase::StaticClass(),
-                GetActorLocation(),
-                GetActorRotation(),
-                SpawnParams
-            );
-
-        if (IsValid(SpawnedWeapon))
-        {
-            EquipWeapon(SpawnedWeapon);
-        }
-    }
+    // لا ننشئ السلاح هنا.
+    // GameMode هو المسؤول عن تحديد السلاح المناسب
+    // للاعب الجديد أو اللاعب العائد من الانقطاع.
 
     if (bIsEliminated)
     {
@@ -126,9 +102,62 @@ void ARavenPlayerCharacter::BeginPlay()
     }
 }
 
+void ARavenPlayerCharacter::InitializeDefaultWeapon()
+{
+    if (!HasAuthority() ||
+        bIsEliminated ||
+        !WeaponFire ||
+        !GetWorld() ||
+        IsValid(CurrentWeapon))
+    {
+        return;
+    }
+
+    FActorSpawnParameters SpawnParams;
+
+    SpawnParams.Owner = this;
+    SpawnParams.Instigator = this;
+
+    SpawnParams.SpawnCollisionHandlingOverride =
+        ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+    ARavenWeaponBase* SpawnedWeapon =
+        GetWorld()->SpawnActor<ARavenWeaponBase>(
+            ARavenWeaponBase::StaticClass(),
+            GetActorLocation(),
+            GetActorRotation(),
+            SpawnParams
+        );
+
+    if (IsValid(SpawnedWeapon))
+    {
+        EquipWeapon(SpawnedWeapon);
+    }
+}
+
 void ARavenPlayerCharacter::SetSkipDefaultWeaponSpawn(bool bSkip)
 {
     bSkipDefaultWeaponSpawn = bSkip;
+}
+
+void ARavenPlayerCharacter::StopWeaponSystemsOnServer()
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+
+    if (WeaponFire)
+    {
+        WeaponFire->StopFiringOnServer();
+    }
+
+    if (IsValid(CurrentWeapon))
+    {
+        CurrentWeapon->CancelReload();
+    }
+
+    ForceNetUpdate();
 }
 
 bool ARavenPlayerCharacter::RestorePlayerState(
@@ -156,7 +185,6 @@ bool ARavenPlayerCharacter::RestorePlayerState(
         return false;
     }
 
-    // التأكد من وجود المكونات والسلاح قبل تغيير الحالة.
     if (!PlayerHealth ||
         !PlayerArmor ||
         !WeaponFire ||
@@ -176,11 +204,8 @@ bool ARavenPlayerCharacter::RestorePlayerState(
         return false;
     }
 
-    // إيقاف أي نشاط سابق للسلاح.
-    WeaponFire->StopFiring();
-    CurrentWeapon->CancelReload();
+    StopWeaponSystemsOnServer();
 
-    // استعادة الموقع.
     const bool bLocationRestored = SetActorLocation(
         SavedLocation,
         false,
@@ -204,23 +229,18 @@ bool ARavenPlayerCharacter::RestorePlayerState(
         ETeleportType::TeleportPhysics
     );
 
-    // استعادة الفريق.
     TeamId = SavedTeamId;
 
-    // استعادة الصحة والدرع.
     PlayerHealth->RestoreHealth(SavedHealth);
     PlayerArmor->RestoreArmor(SavedArmor);
 
-    // استعادة الذخيرة.
     CurrentWeapon->RestoreWeaponState(
         SavedCurrentAmmo,
         SavedReserveAmmo
     );
 
-    // مزامنة السلاح مع مكون إطلاق النار.
     WeaponFire->Weapon = CurrentWeapon;
 
-    // إلغاء أي حالة حركة مؤقتة.
     bSprintRequested = false;
 
     if (PlayerMovement)
@@ -277,7 +297,14 @@ void ARavenPlayerCharacter::EndPlay(
         );
     }
 
-    StopWeaponFiring();
+    if (HasAuthority())
+    {
+        StopWeaponSystemsOnServer();
+    }
+    else
+    {
+        StopWeaponFiring();
+    }
 
     if (WeaponFire)
     {
@@ -400,14 +427,13 @@ void ARavenPlayerCharacter::ApplyEliminationState()
 
     bSprintRequested = false;
 
-    if (WeaponFire)
+    if (HasAuthority())
+    {
+        StopWeaponSystemsOnServer();
+    }
+    else if (WeaponFire)
     {
         WeaponFire->StopFiring();
-    }
-
-    if (HasAuthority() && IsValid(CurrentWeapon))
-    {
-        CurrentWeapon->CancelReload();
     }
 
     if (HasAuthority() && PlayerMovement)
