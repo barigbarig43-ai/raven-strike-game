@@ -1,14 +1,26 @@
 
 #include "RavenPlayerArmor.h"
 
+#include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
+
 URavenPlayerArmor::URavenPlayerArmor()
 {
     PrimaryComponentTick.bCanEverTick = false;
+
+    SetIsReplicatedByDefault(true);
 }
 
 void URavenPlayerArmor::BeginPlay()
 {
     Super::BeginPlay();
+
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) || !OwnerActor->HasAuthority())
+    {
+        return;
+    }
 
     MaxArmor = FMath::IsFinite(MaxArmor)
         ? FMath::Max(0.0f, MaxArmor)
@@ -17,9 +29,23 @@ void URavenPlayerArmor::BeginPlay()
     CurrentArmor = MaxArmor;
 }
 
+void URavenPlayerArmor::GetLifetimeReplicatedProps(
+    TArray<FLifetimeProperty>& OutLifetimeProps
+) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(URavenPlayerArmor, MaxArmor);
+    DOREPLIFETIME(URavenPlayerArmor, CurrentArmor);
+}
+
 float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
 {
-    if (!FMath::IsFinite(DamageAmount) ||
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
+        !FMath::IsFinite(DamageAmount) ||
         DamageAmount <= 0.0f)
     {
         return 0.0f;
