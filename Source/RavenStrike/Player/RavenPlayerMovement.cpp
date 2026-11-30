@@ -1,6 +1,7 @@
 
 #include "RavenPlayerMovement.h"
 
+#include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
@@ -30,7 +31,7 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character))
+    if (!IsValid(Character) || !Character->HasAuthority())
     {
         return;
     }
@@ -67,7 +68,9 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character) || bIsSliding)
+    if (!IsValid(Character) ||
+        !Character->HasAuthority() ||
+        bIsSliding)
     {
         return;
     }
@@ -113,7 +116,10 @@ void URavenPlayerMovement::StartSliding()
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character) || bIsSliding || !GetWorld())
+    if (!IsValid(Character) ||
+        !Character->HasAuthority() ||
+        bIsSliding ||
+        !GetWorld())
     {
         return;
     }
@@ -184,6 +190,13 @@ void URavenPlayerMovement::StartSliding()
 
 void URavenPlayerMovement::StopSliding()
 {
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!IsValid(Character) || !Character->HasAuthority())
+    {
+        return;
+    }
+
     if (!bIsSliding)
     {
         return;
@@ -206,6 +219,11 @@ void URavenPlayerMovement::FinishSliding()
     if (!IsValid(Character))
     {
         bIsSliding = false;
+        return;
+    }
+
+    if (!Character->HasAuthority())
+    {
         return;
     }
 
