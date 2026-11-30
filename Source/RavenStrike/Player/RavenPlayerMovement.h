@@ -43,8 +43,10 @@ public:
 
 private:
     bool bWantsToSprint = false;
-
     bool bIsSliding = false;
+
+    float PreviousGroundFriction = 0.0f;
+    float PreviousBrakingDeceleration = 0.0f;
 
     FTimerHandle SlideTimerHandle;
 
