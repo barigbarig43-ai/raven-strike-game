@@ -21,10 +21,10 @@ protected:
         const EEndPlayReason::Type EndPlayReason
     ) override;
 
+    void FinishReload();
+
 private:
     FTimerHandle ReloadTimerHandle;
-
-    void FinishReload();
 
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
