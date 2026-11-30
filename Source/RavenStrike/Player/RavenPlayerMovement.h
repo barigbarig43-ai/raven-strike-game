@@ -14,6 +14,12 @@ class RAVENSTRIKE_API URavenPlayerMovement : public UActorComponent
 public:
     URavenPlayerMovement();
 
+protected:
+    virtual void EndPlay(
+        const EEndPlayReason::Type EndPlayReason
+    ) override;
+
+public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float WalkSpeed = 300.0f;
 
