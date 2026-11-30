@@ -134,6 +134,20 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
     );
 
     PlayerInputComponent->BindAction(
+        "Slide",
+        IE_Pressed,
+        this,
+        &ARavenPlayerCharacter::StartSliding
+    );
+
+    PlayerInputComponent->BindAction(
+        "Slide",
+        IE_Released,
+        this,
+        &ARavenPlayerCharacter::StopSliding
+    );
+
+    PlayerInputComponent->BindAction(
         "Fire",
         IE_Pressed,
         this,
@@ -212,6 +226,22 @@ void ARavenPlayerCharacter::StopCrouching()
     if (PlayerMovement)
     {
         PlayerMovement->SetCrouching(false);
+    }
+}
+
+void ARavenPlayerCharacter::StartSliding()
+{
+    if (PlayerMovement)
+    {
+        PlayerMovement->StartSliding();
+    }
+}
+
+void ARavenPlayerCharacter::StopSliding()
+{
+    if (PlayerMovement)
+    {
+        PlayerMovement->StopSliding();
     }
 }
 
