@@ -15,6 +15,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+
     virtual void EndPlay(
         const EEndPlayReason::Type EndPlayReason
     ) override;
@@ -31,7 +32,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     int32 MagazineCapacity = 30;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", Replicated)
     int32 CurrentAmmo = 30;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
@@ -46,8 +47,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float ReloadDuration = 2.0f;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", Replicated)
     bool bIsReloading = false;
+
+    virtual void GetLifetimeReplicatedProps(
+        TArray<FLifetimeProperty>& OutLifetimeProps
+    ) const override;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     bool Fire();
