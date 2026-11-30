@@ -20,6 +20,22 @@ void ARavenGameState::SetWinningTeam(int32 TeamId)
     bMatchEnded = true;
 
     ForceNetUpdate();
+
+    // تشغيل الحدث على الخادم أيضًا.
+    OnMatchFinished(WinningTeamId);
+}
+
+void ARavenGameState::OnRep_WinningTeamId()
+{
+    // تتم مزامنة رقم الفريق الفائز عبر الشبكة.
+}
+
+void ARavenGameState::OnRep_MatchEnded()
+{
+    if (bMatchEnded && WinningTeamId > 0)
+    {
+        OnMatchFinished(WinningTeamId);
+    }
 }
 
 bool ARavenGameState::HasMatchEnded() const
