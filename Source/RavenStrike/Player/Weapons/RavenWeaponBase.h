@@ -6,6 +6,8 @@
 #include "TimerManager.h"
 #include "RavenWeaponBase.generated.h"
 
+class UStaticMeshComponent;
+
 UCLASS()
 class RAVENSTRIKE_API ARavenWeaponBase : public AActor
 {
@@ -22,6 +24,14 @@ protected:
     ) override;
 
     void FinishReload();
+
+public:
+    UPROPERTY(
+        VisibleAnywhere,
+        BlueprintReadOnly,
+        Category="Weapon"
+    )
+    TObjectPtr<UStaticMeshComponent> WeaponMesh;
 
 private:
     FTimerHandle ReloadTimerHandle;
