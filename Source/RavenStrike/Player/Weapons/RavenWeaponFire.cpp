@@ -20,7 +20,7 @@ void URavenWeaponFire::FireWeapon()
 
 void URavenWeaponFire::StartFiring()
 {
-    if (bIsFiring)
+    if (bIsFiring || !IsValid(Weapon))
     {
         return;
     }
@@ -30,7 +30,7 @@ void URavenWeaponFire::StartFiring()
     PerformFire();
 
     const float SafeFireRate =
-        FMath::Max(0.01f, FireRate);
+        FMath::Max(0.01f, Weapon->FireRate);
 
     if (GetWorld())
     {
@@ -73,7 +73,7 @@ void URavenWeaponFire::PerformFire()
         GetWorld()->GetTimeSeconds();
 
     const float SafeFireRate =
-        FMath::Max(0.01f, FireRate);
+        FMath::Max(0.01f, Weapon->FireRate);
 
     if (CurrentTime - LastFireTime < SafeFireRate)
     {
@@ -137,14 +137,14 @@ void URavenWeaponFire::PerformFire()
 
     if (TargetHealth)
     {
-        TargetHealth->TakeDamage(Damage);
+        TargetHealth->TakeDamage(Weapon->Damage);
 
         UE_LOG(
             LogTemp,
             Log,
             TEXT("Weapon hit: %s | Damage: %f"),
             *HitActor->GetName(),
-            Damage
+            Weapon->Damage
         );
     }
 }
