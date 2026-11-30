@@ -128,6 +128,10 @@ public:
     UFUNCTION(BlueprintCallable, Category="Movement")
     void MoveRight(float Value);
 
+    void HandleJumpPressed();
+
+    void HandleJumpReleased();
+
     UFUNCTION(BlueprintCallable, Category="Movement")
     void StartCrouching();
 
