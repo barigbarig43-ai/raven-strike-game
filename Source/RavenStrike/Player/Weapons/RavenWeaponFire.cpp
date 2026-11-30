@@ -2,7 +2,9 @@
 #include "RavenWeaponFire.h"
 
 #include "RavenWeaponBase.h"
+#include "Player/RavenPlayerCharacter.h"
 #include "Player/RavenPlayerHealth.h"
+#include "Player/RavenCameraSetup.h"
 
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -26,6 +28,10 @@ void URavenWeaponFire::EndPlay(
     {
         GetWorld()->GetTimerManager().ClearTimer(
             FireTimerHandle
+        );
+
+        GetWorld()->GetTimerManager().ClearTimer(
+            LocalRecoilTimerHandle
         );
     }
 
@@ -74,6 +80,26 @@ void URavenWeaponFire::StartFiring()
         return;
     }
 
+    if (Owner->IsLocallyControlled())
+    {
+        ApplyLocalRecoil();
+
+        if (GetWorld() && IsValid(Weapon))
+        {
+            const float SafeFireRate =
+                FMath::Max(0.01f, Weapon->FireRate);
+
+            GetWorld()->GetTimerManager().SetTimer(
+                LocalRecoilTimerHandle,
+                this,
+                &URavenWeaponFire::ApplyLocalRecoil,
+                SafeFireRate,
+                true,
+                SafeFireRate
+            );
+        }
+    }
+
     if (Owner->HasAuthority())
     {
         ServerStartFiring_Implementation();
@@ -91,6 +117,13 @@ void URavenWeaponFire::StopFiring()
     if (!IsValid(Owner))
     {
         return;
+    }
+
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            LocalRecoilTimerHandle
+        );
     }
 
     if (Owner->HasAuthority())
@@ -112,6 +145,13 @@ void URavenWeaponFire::ReloadWeapon()
         return;
     }
 
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            LocalRecoilTimerHandle
+        );
+    }
+
     if (Owner->HasAuthority())
     {
         ServerReloadWeapon_Implementation();
@@ -120,6 +160,47 @@ void URavenWeaponFire::ReloadWeapon()
     {
         ServerReloadWeapon();
     }
+}
+
+void URavenWeaponFire::ApplyLocalRecoil()
+{
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner) ||
+        !Owner->IsLocallyControlled())
+    {
+        if (GetWorld())
+        {
+            GetWorld()->GetTimerManager().ClearTimer(
+                LocalRecoilTimerHandle
+            );
+        }
+
+        return;
+    }
+
+    if (!bIsFiring)
+    {
+        if (GetWorld())
+        {
+            GetWorld()->GetTimerManager().ClearTimer(
+                LocalRecoilTimerHandle
+            );
+        }
+
+        return;
+    }
+
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Character) ||
+        !Character->PlayerCamera)
+    {
+        return;
+    }
+
+    Character->PlayerCamera->ApplyRecoil();
 }
 
 void URavenWeaponFire::ServerFireWeapon_Implementation()
@@ -145,14 +226,13 @@ void URavenWeaponFire::ServerStartFiring_Implementation()
 
     PerformFire();
 
-    const float SafeFireRate =
-        FMath::Max(0.01f, Weapon->FireRate);
-
-    if (!GetWorld())
+    if (!bIsFiring || !GetWorld())
     {
-        bIsFiring = false;
         return;
     }
+
+    const float SafeFireRate =
+        FMath::Max(0.01f, Weapon->FireRate);
 
     GetWorld()->GetTimerManager().SetTimer(
         FireTimerHandle,
