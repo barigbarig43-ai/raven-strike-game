@@ -71,6 +71,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void ReloadWeapon();
 
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void CancelReload();
+
     UFUNCTION(BlueprintPure, Category="Weapon")
     bool HasAmmo() const;
 };
