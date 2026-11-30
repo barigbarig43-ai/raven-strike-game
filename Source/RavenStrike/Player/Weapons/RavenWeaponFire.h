@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -21,6 +22,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<ARavenWeaponBase> Weapon;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    bool bIsFiring = false;
+
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void FireWeapon();
 
@@ -32,8 +36,6 @@ public:
 
 private:
     float LastFireTime = -1000.0f;
-
-    bool bIsFiring = false;
 
     FTimerHandle FireTimerHandle;
 
