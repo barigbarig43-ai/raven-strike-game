@@ -25,98 +25,92 @@ void URavenCameraSetup::SetupCameras()
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
     if (!IsValid(Character) ||
-        !Character->GetRootComponent())
+        !Character->GetRootComponent() ||
+        !Character->GetCharacterMovement())
     {
-        return;
-    }
-
-    if (IsValid(FirstPersonCamera) &&
-        IsValid(ThirdPersonCamera) &&
-        IsValid(CameraBoom))
-    {
-        ActivateCurrentCamera();
         return;
     }
 
     CharacterMesh = Character->GetMesh();
 
-    if (!Character->GetCharacterMovement())
-    {
-        return;
-    }
-
-    CameraBoom = NewObject<USpringArmComponent>(
-        Character,
-        TEXT("RavenCameraBoom")
-    );
-
+    // Create the camera boom only if it does not exist.
     if (!IsValid(CameraBoom))
     {
-        return;
+        CameraBoom = NewObject<USpringArmComponent>(
+            Character,
+            TEXT("RavenCameraBoom")
+        );
+
+        if (!IsValid(CameraBoom))
+        {
+            return;
+        }
+
+        CameraBoom->SetupAttachment(
+            Character->GetRootComponent()
+        );
+
+        CameraBoom->SetRelativeLocation(
+            FVector(0.0f, 0.0f, 60.0f)
+        );
+
+        CameraBoom->TargetArmLength =
+            FMath::Max(0.0f, ThirdPersonArmLength);
+
+        CameraBoom->bUsePawnControlRotation = true;
+        CameraBoom->bDoCollisionTest = true;
+        CameraBoom->bEnableCameraLag = true;
+        CameraBoom->CameraLagSpeed = 10.0f;
+
+        CameraBoom->RegisterComponent();
     }
 
-    CameraBoom->SetupAttachment(
-        Character->GetRootComponent()
-    );
-
-    CameraBoom->SetRelativeLocation(
-        FVector(0.0f, 0.0f, 60.0f)
-    );
-
-    CameraBoom->TargetArmLength =
-        FMath::Max(0.0f, ThirdPersonArmLength);
-
-    CameraBoom->bUsePawnControlRotation = true;
-    CameraBoom->bDoCollisionTest = true;
-    CameraBoom->bEnableCameraLag = true;
-    CameraBoom->CameraLagSpeed = 10.0f;
-
-    CameraBoom->RegisterComponent();
-
-    ThirdPersonCamera = NewObject<UCameraComponent>(
-        Character,
-        TEXT("RavenThirdPersonCamera")
-    );
-
+    // Create the third-person camera if missing.
     if (!IsValid(ThirdPersonCamera))
     {
-        CameraBoom->DestroyComponent();
-        CameraBoom = nullptr;
-        return;
+        ThirdPersonCamera = NewObject<UCameraComponent>(
+            Character,
+            TEXT("RavenThirdPersonCamera")
+        );
+
+        if (!IsValid(ThirdPersonCamera))
+        {
+            return;
+        }
+
+        ThirdPersonCamera->SetupAttachment(CameraBoom);
+        ThirdPersonCamera->bUsePawnControlRotation = false;
+        ThirdPersonCamera->SetAutoActivate(false);
+
+        ThirdPersonCamera->RegisterComponent();
     }
 
-    ThirdPersonCamera->SetupAttachment(CameraBoom);
-    ThirdPersonCamera->bUsePawnControlRotation = false;
-    ThirdPersonCamera->RegisterComponent();
-
-    FirstPersonCamera = NewObject<UCameraComponent>(
-        Character,
-        TEXT("RavenFirstPersonCamera")
-    );
-
+    // Create the first-person camera if missing.
     if (!IsValid(FirstPersonCamera))
     {
-        ThirdPersonCamera->DestroyComponent();
-        CameraBoom->DestroyComponent();
+        FirstPersonCamera = NewObject<UCameraComponent>(
+            Character,
+            TEXT("RavenFirstPersonCamera")
+        );
 
-        ThirdPersonCamera = nullptr;
-        CameraBoom = nullptr;
+        if (!IsValid(FirstPersonCamera))
+        {
+            return;
+        }
 
-        return;
+        FirstPersonCamera->SetupAttachment(
+            Character->GetRootComponent()
+        );
+
+        FirstPersonCamera->SetRelativeLocation(
+            FirstPersonOffset
+        );
+
+        FirstPersonCamera->bUsePawnControlRotation = true;
+        FirstPersonCamera->SetAutoActivate(false);
+
+        FirstPersonCamera->RegisterComponent();
     }
-
-    FirstPersonCamera->SetupAttachment(
-        Character->GetRootComponent()
-    );
-
-    FirstPersonCamera->SetRelativeLocation(
-        FirstPersonOffset
-    );
-
-    FirstPersonCamera->bUsePawnControlRotation = true;
-    FirstPersonCamera->RegisterComponent();
-
-    bIsFirstPerson = false;
 
     ActivateCurrentCamera();
 }
