@@ -1,3 +1,4 @@
+
 #include "RavenPlayerCharacter.h"
 
 #include "RavenPlayerHealth.h"
@@ -15,7 +16,7 @@
 
 ARavenPlayerCharacter::ARavenPlayerCharacter()
 {
-    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bCanEverTick = false;
 
     PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(
         TEXT("PlayerHealth")
@@ -79,11 +80,6 @@ void ARavenPlayerCharacter::BeginPlay()
             WeaponFire->Weapon = CurrentWeapon;
         }
     }
-}
-
-void ARavenPlayerCharacter::Tick(float DeltaTime)
-{
-    Super::Tick(DeltaTime);
 }
 
 void ARavenPlayerCharacter::SetupPlayerInputComponent(
