@@ -1,10 +1,10 @@
-
 #include "RavenCameraSetup.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 
 URavenCameraSetup::URavenCameraSetup()
 {
@@ -29,6 +29,8 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
+    CharacterMesh = Character->GetMesh();
+
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
 
@@ -36,12 +38,6 @@ void URavenCameraSetup::SetupCameras()
     {
         return;
     }
-
-    Character->bUseControllerRotationPitch = false;
-    Character->bUseControllerRotationRoll = false;
-    Character->bUseControllerRotationYaw = false;
-
-    Movement->bOrientRotationToMovement = true;
 
     CameraBoom = NewObject<USpringArmComponent>(
         Character,
@@ -54,7 +50,6 @@ void URavenCameraSetup::SetupCameras()
     }
 
     CameraBoom->SetupAttachment(Character->GetRootComponent());
-
     CameraBoom->TargetArmLength =
         FMath::Max(0.0f, ThirdPersonArmLength);
 
@@ -136,6 +131,11 @@ void URavenCameraSetup::ActivateCurrentCamera()
         Character->bUseControllerRotationRoll = false;
 
         Movement->bOrientRotationToMovement = false;
+
+        if (IsValid(CharacterMesh))
+        {
+            CharacterMesh->SetOwnerNoSee(true);
+        }
     }
     else
     {
@@ -144,6 +144,11 @@ void URavenCameraSetup::ActivateCurrentCamera()
         Character->bUseControllerRotationRoll = false;
 
         Movement->bOrientRotationToMovement = true;
+
+        if (IsValid(CharacterMesh))
+        {
+            CharacterMesh->SetOwnerNoSee(false);
+        }
     }
 
     FirstPersonCamera->SetActive(bIsFirstPerson);
