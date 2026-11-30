@@ -7,6 +7,7 @@
 ARavenWeaponBase::ARavenWeaponBase()
 {
     PrimaryActorTick.bCanEverTick = false;
+
     CurrentAmmo = MagazineCapacity;
 }
 
@@ -16,24 +17,35 @@ void ARavenWeaponBase::BeginPlay()
 
     MagazineCapacity = FMath::Max(1, MagazineCapacity);
     ReserveAmmo = FMath::Max(0, ReserveAmmo);
-    ReloadDuration = FMath::Max(0.1f, ReloadDuration);
-    FireRate = FMath::Max(0.01f, FireRate);
-    Damage = FMath::Max(0.0f, Damage);
+
+    ReloadDuration = FMath::IsFinite(ReloadDuration)
+        ? FMath::Max(0.1f, ReloadDuration)
+        : 2.0f;
+
+    FireRate = FMath::IsFinite(FireRate)
+        ? FMath::Max(0.01f, FireRate)
+        : 0.1f;
+
+    Damage = FMath::IsFinite(Damage)
+        ? FMath::Max(0.0f, Damage)
+        : 25.0f;
 
     CurrentAmmo = FMath::Clamp(
         CurrentAmmo,
         0,
         MagazineCapacity
     );
+
+    bIsReloading = false;
 }
 
 void ARavenWeaponBase::EndPlay(
     const EEndPlayReason::Type EndPlayReason
 )
 {
-    if (GetWorld())
+    if (UWorld* World = GetWorld())
     {
-        GetWorld()->GetTimerManager().ClearTimer(
+        World->GetTimerManager().ClearTimer(
             ReloadTimerHandle
         );
     }
@@ -68,15 +80,21 @@ void ARavenWeaponBase::ReloadWeapon()
 {
     if (bIsReloading ||
         CurrentAmmo >= MagazineCapacity ||
-        ReserveAmmo <= 0 ||
-        !GetWorld())
+        ReserveAmmo <= 0)
+    {
+        return;
+    }
+
+    UWorld* World = GetWorld();
+
+    if (!World)
     {
         return;
     }
 
     bIsReloading = true;
 
-    GetWorld()->GetTimerManager().SetTimer(
+    World->GetTimerManager().SetTimer(
         ReloadTimerHandle,
         this,
         &ARavenWeaponBase::FinishReload,
@@ -84,7 +102,7 @@ void ARavenWeaponBase::ReloadWeapon()
         false
     );
 
-    if (!GetWorld()->GetTimerManager().IsTimerActive(
+    if (!World->GetTimerManager().IsTimerActive(
         ReloadTimerHandle
     ))
     {
@@ -107,14 +125,23 @@ void ARavenWeaponBase::FinishReload()
         return;
     }
 
+    const int32 SafeMagazineCapacity =
+        FMath::Max(1, MagazineCapacity);
+
+    const int32 SafeCurrentAmmo =
+        FMath::Clamp(CurrentAmmo, 0, SafeMagazineCapacity);
+
+    const int32 SafeReserveAmmo =
+        FMath::Max(0, ReserveAmmo);
+
     const int32 AmmoNeeded =
-        MagazineCapacity - CurrentAmmo;
+        SafeMagazineCapacity - SafeCurrentAmmo;
 
     const int32 AmmoToLoad =
-        FMath::Min(AmmoNeeded, ReserveAmmo);
+        FMath::Min(AmmoNeeded, SafeReserveAmmo);
 
-    CurrentAmmo += AmmoToLoad;
-    ReserveAmmo -= AmmoToLoad;
+    CurrentAmmo = SafeCurrentAmmo + AmmoToLoad;
+    ReserveAmmo = SafeReserveAmmo - AmmoToLoad;
 
     bIsReloading = false;
 
