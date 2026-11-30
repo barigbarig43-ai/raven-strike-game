@@ -5,7 +5,9 @@
 #include "RavenPlayerMovement.h"
 #include "RavenCameraSetup.h"
 #include "RavenWeaponFire.h"
+#include "RavenWeaponBase.h"
 
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
@@ -55,6 +57,26 @@ void ARavenPlayerCharacter::BeginPlay()
     if (PlayerCamera)
     {
         PlayerCamera->SetupCameras();
+    }
+
+    if (WeaponFire && GetWorld())
+    {
+        FActorSpawnParameters SpawnParams;
+        SpawnParams.Owner = this;
+        SpawnParams.Instigator = this;
+
+        ARavenWeaponBase* SpawnedWeapon =
+            GetWorld()->SpawnActor<ARavenWeaponBase>(
+                ARavenWeaponBase::StaticClass(),
+                GetActorLocation(),
+                GetActorRotation(),
+                SpawnParams
+            );
+
+        if (IsValid(SpawnedWeapon))
+        {
+            WeaponFire->Weapon = SpawnedWeapon;
+        }
     }
 }
 
