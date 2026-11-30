@@ -22,7 +22,19 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
     if (!FMath::IsFinite(DamageAmount) ||
         DamageAmount <= 0.0f)
     {
-        return FMath::Max(0.0f, DamageAmount);
+        return 0.0f;
+    }
+
+    if (!FMath::IsFinite(MaxArmor))
+    {
+        MaxArmor = 100.0f;
+    }
+
+    MaxArmor = FMath::Max(0.0f, MaxArmor);
+
+    if (!FMath::IsFinite(CurrentArmor))
+    {
+        CurrentArmor = MaxArmor;
     }
 
     CurrentArmor = FMath::Clamp(
@@ -59,5 +71,6 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
 
 bool URavenPlayerArmor::HasArmor() const
 {
-    return CurrentArmor > 0.0f;
+    return FMath::IsFinite(CurrentArmor) &&
+        CurrentArmor > 0.0f;
 }
