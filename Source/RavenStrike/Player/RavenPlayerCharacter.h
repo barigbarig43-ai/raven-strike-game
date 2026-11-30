@@ -41,6 +41,12 @@ private:
     UFUNCTION(Server, Reliable)
     void ServerSetSprinting(bool bEnabled);
 
+    UFUNCTION(Server, Reliable)
+    void ServerStartSliding();
+
+    UFUNCTION(Server, Reliable)
+    void ServerStopSliding();
+
 public:
     virtual void SetupPlayerInputComponent(
         UInputComponent* PlayerInputComponent
