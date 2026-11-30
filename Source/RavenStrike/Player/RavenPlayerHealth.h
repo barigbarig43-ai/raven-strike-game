@@ -1,8 +1,11 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "RavenPlayerHealth.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDied);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class RAVENSTRIKE_API URavenPlayerHealth : public UActorComponent
@@ -15,12 +18,18 @@ public:
 protected:
     virtual void BeginPlay() override;
 
+private:
+    bool bDeathEventTriggered = false;
+
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Health")
     float MaxHealth = 100.0f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")
     float CurrentHealth = 100.0f;
+
+    UPROPERTY(BlueprintAssignable, Category="Health")
+    FOnPlayerDied OnPlayerDied;
 
     UFUNCTION(BlueprintCallable, Category="Health")
     void TakeDamage(float DamageAmount);
