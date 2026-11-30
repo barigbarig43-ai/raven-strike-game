@@ -3,48 +3,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "Weapons/RavenWeaponSnapshot.h"
 #include "RavenGameMode.generated.h"
 
 class ARavenPlayerCharacter;
-class ARavenWeaponBase;
 class APlayerController;
 class AController;
-
-// بيانات السلاح المحفوظة لإعادة الاتصال.
-USTRUCT(BlueprintType)
-struct FPlayerWeaponSnapshot
-{
-    GENERATED_BODY()
-
-    // فئة السلاح الأصلية لاستعادة النوع نفسه.
-    UPROPERTY()
-    TSubclassOf<ARavenWeaponBase> WeaponClass = nullptr;
-
-    UPROPERTY()
-    FString WeaponName = TEXT("AK");
-
-    UPROPERTY()
-    int32 MagazineCapacity = 30;
-
-    UPROPERTY()
-    int32 CurrentAmmo = 30;
-
-    UPROPERTY()
-    int32 ReserveAmmo = 120;
-
-    UPROPERTY()
-    float Damage = 25.0f;
-
-    UPROPERTY()
-    float FireRate = 0.1f;
-
-    UPROPERTY()
-    float ReloadDuration = 2.0f;
-
-    // صلاحية بيانات السلاح.
-    UPROPERTY()
-    bool bIsValid = false;
-};
 
 // بيانات اللاعب المحفوظة عند انقطاع الاتصال.
 USTRUCT(BlueprintType)
@@ -64,11 +28,9 @@ struct FPlayerReconnectSnapshot
     UPROPERTY()
     bool bWasEliminated = false;
 
-    // هل كان اللاعب يمتلك سلاحاً؟
     UPROPERTY()
     bool bHadWeapon = false;
 
-    // جميع بيانات السلاح.
     UPROPERTY()
     FPlayerWeaponSnapshot Weapon;
 
@@ -78,7 +40,6 @@ struct FPlayerReconnectSnapshot
     UPROPERTY()
     FRotator Rotation = FRotator::ZeroRotator;
 
-    // اتجاه تحكم اللاعب والكاميرا.
     UPROPERTY()
     FRotator ControlRotation = FRotator::ZeroRotator;
 
@@ -113,7 +74,6 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Teams")
     int32 MaxPlayersPerTeam = 5;
 
-    // مدة السماح بإعادة الاتصال بالثواني.
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Reconnect")
     float ReconnectTimeout = 120.0f;
 
@@ -141,25 +101,19 @@ protected:
     void CheckForWinner();
 
 private:
-    // الشخصيات الموجودة حالياً في كل فريق.
     TMap<int32, TArray<TWeakObjectPtr<ARavenPlayerCharacter>>> Teams;
 
-    // اللاعبون الأحياء والمتصلون فقط.
     TSet<TWeakObjectPtr<ARavenPlayerCharacter>> AlivePlayers;
 
-    // ربط الاتصال الحالي بشخصية اللاعب.
     TMap<
         TWeakObjectPtr<AController>,
         TWeakObjectPtr<ARavenPlayerCharacter>
     > PlayerCharacters;
 
-    // بيانات اللاعب المحفوظة بمفتاح معرف الحساب الموثق.
     TMap<FString, FPlayerReconnectSnapshot> ReconnectSnapshots;
 
-    // وقت انتهاء مهلة إعادة الاتصال لكل حساب.
     TMap<FString, double> ReconnectExpiryTimes;
 
-    // عضوية الفريق مستقلة عن شخصية اللاعب.
     TMap<FString, FPlayerTeamMembership> AccountTeamMemberships;
 
     int32 NextTeamId = 1;
