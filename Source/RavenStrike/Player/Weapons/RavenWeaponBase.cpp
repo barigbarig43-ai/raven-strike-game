@@ -195,6 +195,51 @@ void ARavenWeaponBase::CancelReload()
     );
 }
 
+void ARavenWeaponBase::RestoreWeaponState(
+    int32 SavedCurrentAmmo,
+    int32 SavedReserveAmmo
+)
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(
+            ReloadTimerHandle
+        );
+    }
+
+    MagazineCapacity = FMath::Max(1, MagazineCapacity);
+
+    CurrentAmmo = FMath::Clamp(
+        SavedCurrentAmmo,
+        0,
+        MagazineCapacity
+    );
+
+    ReserveAmmo = FMath::Max(
+        0,
+        SavedReserveAmmo
+    );
+
+    // لا نستعيد عملية تلقيم كانت جارية قبل الانقطاع.
+    bIsReloading = false;
+
+    ForceNetUpdate();
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Weapon State Restored. Ammo: %d / %d"),
+        *WeaponName,
+        CurrentAmmo,
+        ReserveAmmo
+    );
+}
+
 void ARavenWeaponBase::FinishReload()
 {
     if (!HasAuthority() || !bIsReloading)
