@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -21,8 +22,12 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<ARavenWeaponBase> Weapon;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", Replicated)
     bool bIsFiring = false;
+
+    virtual void GetLifetimeReplicatedProps(
+        TArray<FLifetimeProperty>& OutLifetimeProps
+    ) const override;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void FireWeapon();
