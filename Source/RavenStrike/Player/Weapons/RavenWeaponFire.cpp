@@ -8,14 +8,30 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
-#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
+#include "Net/UnrealNetwork.h"
 
 URavenWeaponFire::URavenWeaponFire()
 {
     PrimaryComponentTick.bCanEverTick = false;
 
     SetIsReplicatedByDefault(true);
+}
+
+void URavenWeaponFire::EndPlay(
+    const EEndPlayReason::Type EndPlayReason
+)
+{
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            FireTimerHandle
+        );
+    }
+
+    bIsFiring = false;
+
+    Super::EndPlay(EndPlayReason);
 }
 
 void URavenWeaponFire::GetLifetimeReplicatedProps(
@@ -32,7 +48,14 @@ void URavenWeaponFire::GetLifetimeReplicatedProps(
 
 void URavenWeaponFire::FireWeapon()
 {
-    if (GetOwner() && GetOwner()->HasAuthority())
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner))
+    {
+        return;
+    }
+
+    if (Owner->HasAuthority())
     {
         PerformFire();
     }
@@ -44,7 +67,14 @@ void URavenWeaponFire::FireWeapon()
 
 void URavenWeaponFire::StartFiring()
 {
-    if (GetOwner() && GetOwner()->HasAuthority())
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner))
+    {
+        return;
+    }
+
+    if (Owner->HasAuthority())
     {
         ServerStartFiring_Implementation();
     }
@@ -56,7 +86,14 @@ void URavenWeaponFire::StartFiring()
 
 void URavenWeaponFire::StopFiring()
 {
-    if (GetOwner() && GetOwner()->HasAuthority())
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner))
+    {
+        return;
+    }
+
+    if (Owner->HasAuthority())
     {
         ServerStopFiring_Implementation();
     }
@@ -68,7 +105,14 @@ void URavenWeaponFire::StopFiring()
 
 void URavenWeaponFire::ReloadWeapon()
 {
-    if (GetOwner() && GetOwner()->HasAuthority())
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner))
+    {
+        return;
+    }
+
+    if (Owner->HasAuthority())
     {
         ServerReloadWeapon_Implementation();
     }
@@ -85,8 +129,10 @@ void URavenWeaponFire::ServerFireWeapon_Implementation()
 
 void URavenWeaponFire::ServerStartFiring_Implementation()
 {
-    if (!GetOwner() ||
-        !GetOwner()->HasAuthority() ||
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner) ||
+        !Owner->HasAuthority() ||
         bIsFiring ||
         !IsValid(Weapon) ||
         Weapon->bIsReloading ||
@@ -95,48 +141,42 @@ void URavenWeaponFire::ServerStartFiring_Implementation()
         return;
     }
 
-    UWorld* World = GetWorld();
-
-    if (!World)
-    {
-        return;
-    }
-
     bIsFiring = true;
 
     PerformFire();
 
-    if (!bIsFiring ||
-        !IsValid(Weapon) ||
-        Weapon->bIsReloading ||
-        !Weapon->HasAmmo())
+    const float SafeFireRate =
+        FMath::Max(0.01f, Weapon->FireRate);
+
+    if (!GetWorld())
     {
-        ServerStopFiring_Implementation();
+        bIsFiring = false;
         return;
     }
 
-    const float SafeFireRate =
-        FMath::IsFinite(Weapon->FireRate)
-            ? FMath::Max(0.01f, Weapon->FireRate)
-            : 0.1f;
-
-    World->GetTimerManager().SetTimer(
+    GetWorld()->GetTimerManager().SetTimer(
         FireTimerHandle,
         this,
         &URavenWeaponFire::PerformFire,
         SafeFireRate,
-        true,
-        SafeFireRate
+        true
     );
 }
 
 void URavenWeaponFire::ServerStopFiring_Implementation()
 {
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner) || !Owner->HasAuthority())
+    {
+        return;
+    }
+
     bIsFiring = false;
 
-    if (UWorld* World = GetWorld())
+    if (GetWorld())
     {
-        World->GetTimerManager().ClearTimer(
+        GetWorld()->GetTimerManager().ClearTimer(
             FireTimerHandle
         );
     }
@@ -144,26 +184,28 @@ void URavenWeaponFire::ServerStopFiring_Implementation()
 
 void URavenWeaponFire::ServerReloadWeapon_Implementation()
 {
-    if (!GetOwner() ||
-        !GetOwner()->HasAuthority() ||
-        !IsValid(Weapon))
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner) || !Owner->HasAuthority())
     {
         return;
     }
 
     ServerStopFiring_Implementation();
 
-    Weapon->ReloadWeapon();
+    if (IsValid(Weapon))
+    {
+        Weapon->ReloadWeapon();
+    }
 }
 
 void URavenWeaponFire::PerformFire()
 {
-    AActor* OwnerActor = GetOwner();
-    UWorld* World = GetWorld();
+    AActor* Owner = GetOwner();
 
-    if (!World ||
-        !IsValid(OwnerActor) ||
-        !OwnerActor->HasAuthority() ||
+    if (!IsValid(Owner) ||
+        !Owner->HasAuthority() ||
+        !GetWorld() ||
         !IsValid(Weapon))
     {
         ServerStopFiring_Implementation();
@@ -176,67 +218,60 @@ void URavenWeaponFire::PerformFire()
         return;
     }
 
-    const float SafeWeaponRange =
-        FMath::IsFinite(WeaponRange)
-            ? FMath::Max(1.0f, WeaponRange)
-            : 10000.0f;
+    const float SafeRange =
+        FMath::Max(0.0f, WeaponRange);
 
     const float SafeFireRate =
-        FMath::IsFinite(Weapon->FireRate)
-            ? FMath::Max(0.01f, Weapon->FireRate)
-            : 0.1f;
+        FMath::Max(0.01f, Weapon->FireRate);
 
-    const float CurrentTime = World->GetTimeSeconds();
+    const float CurrentTime =
+        GetWorld()->GetTimeSeconds();
 
     if (CurrentTime - LastFireTime < SafeFireRate)
     {
         return;
     }
 
-    FVector Start;
-    FRotator AimRotation;
+    APawn* OwnerPawn = Cast<APawn>(Owner);
+
+    if (!IsValid(OwnerPawn))
+    {
+        ServerStopFiring_Implementation();
+        return;
+    }
 
     AController* OwnerController =
-        OwnerActor->GetInstigatorController();
+        OwnerPawn->GetController();
 
-    if (!OwnerController)
+    if (!IsValid(OwnerController))
     {
-        APawn* OwnerPawn = Cast<APawn>(OwnerActor);
-
-        if (IsValid(OwnerPawn))
-        {
-            OwnerController = OwnerPawn->GetController();
-        }
+        ServerStopFiring_Implementation();
+        return;
     }
 
-    if (OwnerController)
-    {
-        OwnerController->GetPlayerViewPoint(
-            Start,
-            AimRotation
-        );
-    }
-    else
-    {
-        Start = OwnerActor->GetActorLocation();
-        AimRotation = OwnerActor->GetActorRotation();
-    }
+    FVector ViewLocation;
+    FRotator ViewRotation;
 
-    const FVector End =
-        Start + (AimRotation.Vector() * SafeWeaponRange);
+    OwnerController->GetPlayerViewPoint(
+        ViewLocation,
+        ViewRotation
+    );
 
-    FHitResult HitResult;
+    const FVector TraceEnd =
+        ViewLocation +
+        ViewRotation.Vector() * SafeRange;
 
-    FCollisionQueryParams Params;
-    Params.AddIgnoredActor(OwnerActor);
-    Params.AddIgnoredActor(Weapon);
+    FHitResult Hit;
 
-    const bool bHit = World->LineTraceSingleByChannel(
-        HitResult,
-        Start,
-        End,
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(Owner);
+
+    const bool bHit = GetWorld()->LineTraceSingleByChannel(
+        Hit,
+        ViewLocation,
+        TraceEnd,
         ECC_Visibility,
-        Params
+        QueryParams
     );
 
     if (!Weapon->Fire())
@@ -247,28 +282,19 @@ void URavenWeaponFire::PerformFire()
 
     LastFireTime = CurrentTime;
 
-    if (!bHit || !IsValid(HitResult.GetActor()))
+    if (bHit && IsValid(Hit.GetActor()))
     {
-        return;
+        URavenPlayerHealth* TargetHealth =
+            Hit.GetActor()->FindComponentByClass<URavenPlayerHealth>();
+
+        if (TargetHealth)
+        {
+            TargetHealth->TakeDamage(Weapon->Damage);
+        }
     }
 
-    AActor* HitActor = HitResult.GetActor();
-
-    URavenPlayerHealth* TargetHealth =
-        HitActor->FindComponentByClass<URavenPlayerHealth>();
-
-    if (!IsValid(TargetHealth))
+    if (!Weapon->HasAmmo())
     {
-        return;
+        ServerStopFiring_Implementation();
     }
-
-    TargetHealth->TakeDamage(Weapon->Damage);
-
-    UE_LOG(
-        LogTemp,
-        Log,
-        TEXT("Weapon hit: %s | Damage: %f"),
-        *HitActor->GetName(),
-        Weapon->Damage
-    );
 }
