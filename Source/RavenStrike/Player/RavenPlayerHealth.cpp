@@ -1,3 +1,4 @@
+
 #include "RavenPlayerHealth.h"
 #include "RavenPlayerArmor.h"
 #include "GameFramework/Actor.h"
@@ -13,6 +14,8 @@ void URavenPlayerHealth::BeginPlay()
 
     MaxHealth = FMath::Max(1.0f, MaxHealth);
     CurrentHealth = MaxHealth;
+
+    bDeathEventTriggered = false;
 }
 
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
@@ -46,9 +49,17 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
         MaxHealth
     );
 
-    if (IsDead())
+    if (IsDead() && !bDeathEventTriggered)
     {
-        UE_LOG(LogTemp, Warning, TEXT("Player eliminated"));
+        bDeathEventTriggered = true;
+
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("Player eliminated")
+        );
+
+        OnPlayerDied.Broadcast();
     }
 }
 
