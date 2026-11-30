@@ -21,12 +21,30 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float CrouchSpeed = 150.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
+    float SlideSpeed = 850.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
+    float SlideDuration = 0.8f;
+
     UFUNCTION(BlueprintCallable, Category="Movement")
     void SetSprinting(bool bEnabled);
 
     UFUNCTION(BlueprintCallable, Category="Movement")
     void SetCrouching(bool bEnabled);
 
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StartSliding();
+
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StopSliding();
+
 private:
     bool bWantsToSprint = false;
+
+    bool bIsSliding = false;
+
+    FTimerHandle SlideTimerHandle;
+
+    void FinishSliding();
 };
