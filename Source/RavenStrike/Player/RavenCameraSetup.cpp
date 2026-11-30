@@ -4,6 +4,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
 
 URavenCameraSetup::URavenCameraSetup()
 {
@@ -81,10 +82,24 @@ void URavenCameraSetup::SetupCameras()
 
 void URavenCameraSetup::ActivateCurrentCamera()
 {
-    if (!IsValid(FirstPersonCamera) ||
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!Character ||
+        !IsValid(FirstPersonCamera) ||
         !IsValid(ThirdPersonCamera))
     {
         return;
+    }
+
+    if (bIsFirstPerson)
+    {
+        Character->bUseControllerRotationYaw = true;
+        Character->GetCharacterMovement()->bOrientRotationToMovement = false;
+    }
+    else
+    {
+        Character->bUseControllerRotationYaw = false;
+        Character->GetCharacterMovement()->bOrientRotationToMovement = true;
     }
 
     FirstPersonCamera->SetActive(bIsFirstPerson);
