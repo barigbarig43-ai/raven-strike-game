@@ -16,13 +16,7 @@ public:
     URavenWeaponFire();
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    float FireRate = 0.1f;
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float WeaponRange = 10000.0f;
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    float Damage = 25.0f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<ARavenWeaponBase> Weapon;
