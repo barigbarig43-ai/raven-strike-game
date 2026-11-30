@@ -6,6 +6,7 @@
 
 class UCameraComponent;
 class USpringArmComponent;
+class USkeletalMeshComponent;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class RAVENSTRIKE_API URavenCameraSetup : public UActorComponent
@@ -42,6 +43,9 @@ protected:
 
     UPROPERTY()
     TObjectPtr<USpringArmComponent> CameraBoom;
+
+    UPROPERTY()
+    TObjectPtr<USkeletalMeshComponent> CharacterMesh;
 
     bool bIsFirstPerson = false;
 };
