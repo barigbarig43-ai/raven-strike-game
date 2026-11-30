@@ -1,3 +1,4 @@
+
 #include "RavenWeaponFire.h"
 
 #include "RavenWeaponBase.h"
@@ -7,6 +8,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
+#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
 URavenWeaponFire::URavenWeaponFire()
@@ -14,6 +16,18 @@ URavenWeaponFire::URavenWeaponFire()
     PrimaryComponentTick.bCanEverTick = false;
 
     SetIsReplicatedByDefault(true);
+}
+
+void URavenWeaponFire::GetLifetimeReplicatedProps(
+    TArray<FLifetimeProperty>& OutLifetimeProps
+) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(
+        URavenWeaponFire,
+        bIsFiring
+    );
 }
 
 void URavenWeaponFire::FireWeapon()
