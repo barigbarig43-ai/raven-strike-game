@@ -1,7 +1,7 @@
 #include "RavenWeaponFire.h"
 
 #include "RavenWeaponBase.h"
-#include "RavenPlayerHealth.h"
+#include "Player/RavenPlayerHealth.h"
 
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -29,7 +29,8 @@ void URavenWeaponFire::StartFiring()
 
     PerformFire();
 
-    const float SafeFireRate = FMath::Max(0.01f, FireRate);
+    const float SafeFireRate =
+        FMath::Max(0.01f, FireRate);
 
     if (GetWorld())
     {
@@ -68,9 +69,11 @@ void URavenWeaponFire::PerformFire()
         return;
     }
 
-    const float CurrentTime = GetWorld()->GetTimeSeconds();
+    const float CurrentTime =
+        GetWorld()->GetTimeSeconds();
 
-    const float SafeFireRate = FMath::Max(0.01f, FireRate);
+    const float SafeFireRate =
+        FMath::Max(0.01f, FireRate);
 
     if (CurrentTime - LastFireTime < SafeFireRate)
     {
@@ -88,11 +91,15 @@ void URavenWeaponFire::PerformFire()
     FVector Start;
     FRotator AimRotation;
 
-    AController* OwnerController = OwnerActor->GetInstigatorController();
+    AController* OwnerController =
+        OwnerActor->GetInstigatorController();
 
     if (OwnerController)
     {
-        OwnerController->GetPlayerViewPoint(Start, AimRotation);
+        OwnerController->GetPlayerViewPoint(
+            Start,
+            AimRotation
+        );
     }
     else
     {
@@ -109,13 +116,14 @@ void URavenWeaponFire::PerformFire()
     Params.AddIgnoredActor(OwnerActor);
     Params.AddIgnoredActor(Weapon);
 
-    const bool bHit = GetWorld()->LineTraceSingleByChannel(
-        HitResult,
-        Start,
-        End,
-        ECC_Visibility,
-        Params
-    );
+    const bool bHit =
+        GetWorld()->LineTraceSingleByChannel(
+            HitResult,
+            Start,
+            End,
+            ECC_Visibility,
+            Params
+        );
 
     if (!bHit || !IsValid(HitResult.GetActor()))
     {
