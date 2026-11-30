@@ -7,11 +7,18 @@
 URavenPlayerHealth::URavenPlayerHealth()
 {
     PrimaryComponentTick.bCanEverTick = false;
+
+    SetIsReplicatedByDefault(true);
 }
 
 void URavenPlayerHealth::BeginPlay()
 {
     Super::BeginPlay();
+
+    if (!GetOwner() || !GetOwner()->HasAuthority())
+    {
+        return;
+    }
 
     MaxHealth = FMath::IsFinite(MaxHealth)
         ? FMath::Max(1.0f, MaxHealth)
@@ -24,24 +31,23 @@ void URavenPlayerHealth::BeginPlay()
 
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
-    if (!FMath::IsFinite(DamageAmount) ||
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
+        !FMath::IsFinite(DamageAmount) ||
         DamageAmount <= 0.0f ||
         IsDead())
     {
         return;
     }
 
-    AActor* OwnerActor = GetOwner();
+    URavenPlayerArmor* Armor =
+        OwnerActor->FindComponentByClass<URavenPlayerArmor>();
 
-    if (IsValid(OwnerActor))
+    if (IsValid(Armor))
     {
-        URavenPlayerArmor* Armor =
-            OwnerActor->FindComponentByClass<URavenPlayerArmor>();
-
-        if (IsValid(Armor))
-        {
-            DamageAmount = Armor->AbsorbDamage(DamageAmount);
-        }
+        DamageAmount = Armor->AbsorbDamage(DamageAmount);
     }
 
     if (!FMath::IsFinite(DamageAmount) ||
@@ -84,7 +90,11 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
 
 void URavenPlayerHealth::Heal(float HealAmount)
 {
-    if (!FMath::IsFinite(HealAmount) ||
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
+        !FMath::IsFinite(HealAmount) ||
         HealAmount <= 0.0f ||
         IsDead())
     {
