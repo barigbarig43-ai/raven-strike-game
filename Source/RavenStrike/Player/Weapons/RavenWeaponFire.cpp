@@ -30,6 +30,13 @@ void URavenWeaponFire::StartFiring()
         return;
     }
 
+    UWorld* World = GetWorld();
+
+    if (!World)
+    {
+        return;
+    }
+
     bIsFiring = true;
 
     PerformFire();
@@ -47,14 +54,6 @@ void URavenWeaponFire::StartFiring()
         FMath::IsFinite(Weapon->FireRate)
             ? FMath::Max(0.01f, Weapon->FireRate)
             : 0.1f;
-
-    UWorld* World = GetWorld();
-
-    if (!World)
-    {
-        StopFiring();
-        return;
-    }
 
     World->GetTimerManager().SetTimer(
         FireTimerHandle,
@@ -115,14 +114,6 @@ void URavenWeaponFire::PerformFire()
         return;
     }
 
-    if (!Weapon->Fire())
-    {
-        StopFiring();
-        return;
-    }
-
-    LastFireTime = CurrentTime;
-
     FVector Start;
     FRotator AimRotation;
 
@@ -170,6 +161,14 @@ void URavenWeaponFire::PerformFire()
             Params
         );
 
+    if (!Weapon->Fire())
+    {
+        StopFiring();
+        return;
+    }
+
+    LastFireTime = CurrentTime;
+
     if (!bHit || !IsValid(HitResult.GetActor()))
     {
         return;
@@ -180,16 +179,18 @@ void URavenWeaponFire::PerformFire()
     URavenPlayerHealth* TargetHealth =
         HitActor->FindComponentByClass<URavenPlayerHealth>();
 
-    if (IsValid(TargetHealth))
+    if (!IsValid(TargetHealth))
     {
-        TargetHealth->TakeDamage(Weapon->Damage);
-
-        UE_LOG(
-            LogTemp,
-            Log,
-            TEXT("Weapon hit: %s | Damage: %f"),
-            *HitActor->GetName(),
-            Weapon->Damage
-        );
+        return;
     }
+
+    TargetHealth->TakeDamage(Weapon->Damage);
+
+    UE_LOG(
+        LogTemp,
+        Log,
+        TEXT("Weapon hit: %s | Damage: %f"),
+        *HitActor->GetName(),
+        Weapon->Damage
+    );
 }
