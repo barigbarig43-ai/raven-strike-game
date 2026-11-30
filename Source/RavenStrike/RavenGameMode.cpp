@@ -19,6 +19,22 @@ ARavenGameMode::ARavenGameMode()
     MaxPlayersPerTeam = 5;
 }
 
+void ARavenGameMode::InitGameState()
+{
+    Super::InitGameState();
+
+    MaxPlayersPerTeam = FMath::Max(1, MaxPlayersPerTeam);
+
+    ARavenGameState* MatchState =
+        Cast<ARavenGameState>(GameState);
+
+    if (IsValid(MatchState))
+    {
+        MatchState->MaxPlayersPerTeam = MaxPlayersPerTeam;
+        MatchState->ForceNetUpdate();
+    }
+}
+
 void ARavenGameMode::PostLogin(APlayerController* NewPlayer)
 {
     Super::PostLogin(NewPlayer);
