@@ -15,15 +15,17 @@ void URavenCameraSetup::SetupCameras()
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character || !Character->GetRootComponent())
+    if (!IsValid(Character) ||
+        !Character->GetRootComponent())
     {
         return;
     }
 
-    if (IsValid(FirstPersonCamera) ||
-        IsValid(ThirdPersonCamera) ||
+    if (IsValid(FirstPersonCamera) &&
+        IsValid(ThirdPersonCamera) &&
         IsValid(CameraBoom))
     {
+        ActivateCurrentCamera();
         return;
     }
 
@@ -35,7 +37,10 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
+    Character->bUseControllerRotationPitch = false;
+    Character->bUseControllerRotationRoll = false;
     Character->bUseControllerRotationYaw = false;
+
     Movement->bOrientRotationToMovement = true;
 
     CameraBoom = NewObject<USpringArmComponent>(
@@ -43,17 +48,21 @@ void URavenCameraSetup::SetupCameras()
         TEXT("RavenCameraBoom")
     );
 
-    if (!CameraBoom)
+    if (!IsValid(CameraBoom))
     {
         return;
     }
 
     CameraBoom->SetupAttachment(Character->GetRootComponent());
-    CameraBoom->TargetArmLength = ThirdPersonArmLength;
+
+    CameraBoom->TargetArmLength =
+        FMath::Max(0.0f, ThirdPersonArmLength);
+
     CameraBoom->bUsePawnControlRotation = true;
     CameraBoom->bDoCollisionTest = true;
     CameraBoom->bEnableCameraLag = true;
     CameraBoom->CameraLagSpeed = 10.0f;
+
     CameraBoom->RegisterComponent();
 
     ThirdPersonCamera = NewObject<UCameraComponent>(
@@ -61,8 +70,10 @@ void URavenCameraSetup::SetupCameras()
         TEXT("RavenThirdPersonCamera")
     );
 
-    if (!ThirdPersonCamera)
+    if (!IsValid(ThirdPersonCamera))
     {
+        CameraBoom->DestroyComponent();
+        CameraBoom = nullptr;
         return;
     }
 
@@ -75,8 +86,14 @@ void URavenCameraSetup::SetupCameras()
         TEXT("RavenFirstPersonCamera")
     );
 
-    if (!FirstPersonCamera)
+    if (!IsValid(FirstPersonCamera))
     {
+        ThirdPersonCamera->DestroyComponent();
+        CameraBoom->DestroyComponent();
+
+        ThirdPersonCamera = nullptr;
+        CameraBoom = nullptr;
+
         return;
     }
 
@@ -97,7 +114,7 @@ void URavenCameraSetup::ActivateCurrentCamera()
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character ||
+    if (!IsValid(Character) ||
         !IsValid(FirstPersonCamera) ||
         !IsValid(ThirdPersonCamera))
     {
@@ -115,11 +132,15 @@ void URavenCameraSetup::ActivateCurrentCamera()
     if (bIsFirstPerson)
     {
         Character->bUseControllerRotationYaw = true;
+        Character->bUseControllerRotationPitch = true;
+
         Movement->bOrientRotationToMovement = false;
     }
     else
     {
         Character->bUseControllerRotationYaw = false;
+        Character->bUseControllerRotationPitch = false;
+
         Movement->bOrientRotationToMovement = true;
     }
 
