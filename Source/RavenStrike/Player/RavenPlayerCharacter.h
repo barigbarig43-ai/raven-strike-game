@@ -8,6 +8,7 @@ class URavenPlayerHealth;
 class URavenPlayerArmor;
 class URavenPlayerMovement;
 class URavenCameraSetup;
+class URavenWeaponFire;
 class UInputComponent;
 
 UCLASS()
@@ -49,6 +50,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenCameraSetup> PlayerCamera;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    TObjectPtr<URavenWeaponFire> WeaponFire;
+
     void MoveForward(float Value);
     void MoveRight(float Value);
 
@@ -57,4 +61,10 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Camera")
     void ToggleCameraView();
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void StartWeaponFiring();
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void StopWeaponFiring();
 };
