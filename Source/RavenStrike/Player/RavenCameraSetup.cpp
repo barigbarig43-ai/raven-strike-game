@@ -133,6 +133,7 @@ void URavenCameraSetup::ActivateCurrentCamera()
     {
         Character->bUseControllerRotationYaw = true;
         Character->bUseControllerRotationPitch = true;
+        Character->bUseControllerRotationRoll = false;
 
         Movement->bOrientRotationToMovement = false;
     }
@@ -140,6 +141,7 @@ void URavenCameraSetup::ActivateCurrentCamera()
     {
         Character->bUseControllerRotationYaw = false;
         Character->bUseControllerRotationPitch = false;
+        Character->bUseControllerRotationRoll = false;
 
         Movement->bOrientRotationToMovement = true;
     }
