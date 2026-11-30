@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -74,13 +75,24 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<URavenWeaponFire> WeaponFire;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", ReplicatedUsing=OnRep_CurrentWeapon)
+    UPROPERTY(
+        VisibleAnywhere,
+        BlueprintReadOnly,
+        Category="Weapon",
+        ReplicatedUsing=OnRep_CurrentWeapon
+    )
     TObjectPtr<ARavenWeaponBase> CurrentWeapon;
 
+    UFUNCTION(BlueprintCallable, Category="Movement")
     void MoveForward(float Value);
+
+    UFUNCTION(BlueprintCallable, Category="Movement")
     void MoveRight(float Value);
 
+    UFUNCTION(BlueprintCallable, Category="Movement")
     void StartCrouching();
+
+    UFUNCTION(BlueprintCallable, Category="Movement")
     void StopCrouching();
 
     UFUNCTION(BlueprintCallable, Category="Movement")
