@@ -38,6 +38,15 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float CrouchSpeed = 150.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
+    float JumpHeight = 600.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
+    float GravityScale = 1.5f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
+    float FallSpeed = 1200.0f;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenPlayerHealth> PlayerHealth;
 
