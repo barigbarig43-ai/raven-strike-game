@@ -62,6 +62,12 @@ public:
     void StartCrouching();
     void StopCrouching();
 
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StartSliding();
+
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StopSliding();
+
     UFUNCTION(BlueprintCallable, Category="Camera")
     void ToggleCameraView();
 
