@@ -7,6 +7,7 @@ ARavenGameState::ARavenGameState()
 {
     WinningTeamId = 0;
     bMatchEnded = false;
+    MaxPlayersPerTeam = 5;
     bMatchFinishedEventTriggered = false;
 }
 
@@ -112,5 +113,6 @@ void ARavenGameState::GetLifetimeReplicatedProps(
 
     DOREPLIFETIME(ARavenGameState, WinningTeamId);
     DOREPLIFETIME(ARavenGameState, bMatchEnded);
+    DOREPLIFETIME(ARavenGameState, MaxPlayersPerTeam);
     DOREPLIFETIME(ARavenGameState, TeamAliveCounts);
 }
