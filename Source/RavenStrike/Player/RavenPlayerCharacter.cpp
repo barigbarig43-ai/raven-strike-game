@@ -5,6 +5,7 @@
 #include "RavenPlayerArmor.h"
 #include "RavenPlayerMovement.h"
 #include "RavenCameraSetup.h"
+#include "RavenGameMode.h"
 
 #include "Weapons/RavenWeaponFire.h"
 #include "Weapons/RavenWeaponBase.h"
@@ -158,6 +159,7 @@ void ARavenPlayerCharacter::GetLifetimeReplicatedProps(
 
     DOREPLIFETIME(ARavenPlayerCharacter, CurrentWeapon);
     DOREPLIFETIME(ARavenPlayerCharacter, bIsEliminated);
+    DOREPLIFETIME(ARavenPlayerCharacter, TeamId);
 }
 
 void ARavenPlayerCharacter::EquipWeapon(
@@ -222,12 +224,22 @@ void ARavenPlayerCharacter::HandlePlayerDied()
 
     ApplyEliminationState();
 
+    if (UWorld* World = GetWorld())
+    {
+        if (ARavenGameMode* GameMode =
+            World->GetAuthGameMode<ARavenGameMode>())
+        {
+            GameMode->NotifyPlayerEliminated(this);
+        }
+    }
+
     ForceNetUpdate();
 
     UE_LOG(
         LogTemp,
         Warning,
-        TEXT("RAVEN STRIKE: Player eliminated.")
+        TEXT("RAVEN STRIKE: Player eliminated. Team ID: %d"),
+        TeamId
     );
 }
 
@@ -250,7 +262,6 @@ void ARavenPlayerCharacter::ApplyEliminationState()
         WeaponFire->StopFiring();
     }
 
-    // إلغاء إعادة التلقيم على الخادم عند إقصاء اللاعب.
     if (HasAuthority() && IsValid(CurrentWeapon))
     {
         CurrentWeapon->CancelReload();
