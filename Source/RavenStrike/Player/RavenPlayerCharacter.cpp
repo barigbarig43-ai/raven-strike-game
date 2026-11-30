@@ -194,7 +194,11 @@ void ARavenPlayerCharacter::MoveForward(float Value)
 
     if (PlayerMovement)
     {
-        PlayerMovement->SetSprinting(Value >= 0.95f);
+        const bool bShouldSprint =
+            Value >= 0.95f &&
+            !GetCharacterMovement()->IsFalling();
+
+        PlayerMovement->SetSprinting(bShouldSprint);
     }
 
     if (FMath::IsNearlyZero(Value))
