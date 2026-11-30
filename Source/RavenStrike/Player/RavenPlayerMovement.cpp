@@ -1,6 +1,8 @@
 
 #include "RavenPlayerMovement.h"
 
+#include "Player/RavenPlayerCharacter.h"
+
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -29,12 +31,15 @@ void URavenPlayerMovement::EndPlay(
 
 void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    ARavenPlayerCharacter* Player =
+        Cast<ARavenPlayerCharacter>(GetOwner());
 
-    if (!IsValid(Character))
+    if (!IsValid(Player) || Player->bIsEliminated)
     {
         return;
     }
+
+    ACharacter* Character = Player;
 
     bWantsToSprint = bEnabled;
 
@@ -66,12 +71,17 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 
 void URavenPlayerMovement::SetCrouching(bool bEnabled)
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    ARavenPlayerCharacter* Player =
+        Cast<ARavenPlayerCharacter>(GetOwner());
 
-    if (!IsValid(Character) || bIsSliding)
+    if (!IsValid(Player) ||
+        Player->bIsEliminated ||
+        bIsSliding)
     {
         return;
     }
+
+    ACharacter* Character = Player;
 
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
@@ -112,15 +122,19 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
 
 void URavenPlayerMovement::StartSliding()
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    ARavenPlayerCharacter* Player =
+        Cast<ARavenPlayerCharacter>(GetOwner());
 
-    if (!IsValid(Character) ||
-        !Character->HasAuthority() ||
+    if (!IsValid(Player) ||
+        Player->bIsEliminated ||
+        !Player->HasAuthority() ||
         bIsSliding ||
         !GetWorld())
     {
         return;
     }
+
+    ACharacter* Character = Player;
 
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
@@ -212,18 +226,21 @@ void URavenPlayerMovement::StopSliding()
 
 void URavenPlayerMovement::FinishSliding()
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    ARavenPlayerCharacter* Player =
+        Cast<ARavenPlayerCharacter>(GetOwner());
 
-    if (!IsValid(Character))
+    if (!IsValid(Player))
     {
         bIsSliding = false;
         return;
     }
 
-    if (!Character->HasAuthority())
+    if (!Player->HasAuthority())
     {
         return;
     }
+
+    ACharacter* Character = Player;
 
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
@@ -239,6 +256,14 @@ void URavenPlayerMovement::FinishSliding()
 
     Movement->BrakingDecelerationWalking =
         PreviousBrakingDeceleration;
+
+    if (Player->bIsEliminated)
+    {
+        bWantsToSprint = false;
+        Movement->StopMovementImmediately();
+        Movement->DisableMovement();
+        return;
+    }
 
     Character->UnCrouch();
 
