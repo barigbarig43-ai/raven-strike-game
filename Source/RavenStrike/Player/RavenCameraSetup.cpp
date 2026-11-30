@@ -1,3 +1,4 @@
+
 #include "RavenCameraSetup.h"
 
 #include "Camera/CameraComponent.h"
@@ -50,6 +51,11 @@ void URavenCameraSetup::SetupCameras()
     }
 
     CameraBoom->SetupAttachment(Character->GetRootComponent());
+
+    CameraBoom->SetRelativeLocation(
+        FVector(0.0f, 0.0f, 60.0f)
+    );
+
     CameraBoom->TargetArmLength =
         FMath::Max(0.0f, ThirdPersonArmLength);
 
@@ -127,7 +133,7 @@ void URavenCameraSetup::ActivateCurrentCamera()
     if (bIsFirstPerson)
     {
         Character->bUseControllerRotationYaw = true;
-        Character->bUseControllerRotationPitch = true;
+        Character->bUseControllerRotationPitch = false;
         Character->bUseControllerRotationRoll = false;
 
         Movement->bOrientRotationToMovement = false;
