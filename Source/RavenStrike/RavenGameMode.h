@@ -37,6 +37,8 @@ protected:
 
     bool TeamHasAlivePlayers(int32 TeamId) const;
 
+    void UpdateTeamAliveCount(int32 TeamId);
+
     void CheckForWinner();
 
 private:
@@ -44,7 +46,6 @@ private:
 
     TSet<TWeakObjectPtr<ARavenPlayerCharacter>> AlivePlayers;
 
-    // ربط كل لاعب بشخصيته لمعالجة الانقطاع والخروج.
     TMap<TWeakObjectPtr<AController>,
          TWeakObjectPtr<ARavenPlayerCharacter>> PlayerCharacters;
 
