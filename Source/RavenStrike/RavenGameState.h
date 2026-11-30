@@ -27,45 +27,49 @@ public:
 
     UPROPERTY(
         BlueprintReadOnly,
-        ReplicatedUsing = OnRep_WinningTeamId,
-        Category = "Match"
+        ReplicatedUsing=OnRep_WinningTeamId,
+        Category="Match"
     )
     int32 WinningTeamId = 0;
 
     UPROPERTY(
         BlueprintReadOnly,
-        ReplicatedUsing = OnRep_MatchEnded,
-        Category = "Match"
+        ReplicatedUsing=OnRep_MatchEnded,
+        Category="Match"
     )
     bool bMatchEnded = false;
 
     UPROPERTY(
         BlueprintReadOnly,
         Replicated,
-        Category = "Teams"
+        Category="Teams"
     )
     int32 MaxPlayersPerTeam = 5;
 
     UPROPERTY(
         BlueprintReadOnly,
         Replicated,
-        Category = "Teams"
+        Category="Teams"
     )
     TArray<FTeamAliveCount> TeamAliveCounts;
 
-    UFUNCTION(BlueprintCallable, Category = "Match")
+    UFUNCTION(BlueprintCallable, Category="Match")
     void SetWinningTeam(int32 TeamId);
 
-    UFUNCTION(BlueprintPure, Category = "Match")
+    // إنهاء المباراة دون إعلان فريق فائز.
+    UFUNCTION(BlueprintCallable, Category="Match")
+    void EndMatchWithoutWinner();
+
+    UFUNCTION(BlueprintPure, Category="Match")
     bool HasMatchEnded() const;
 
-    UFUNCTION(BlueprintPure, Category = "Match")
+    UFUNCTION(BlueprintPure, Category="Match")
     int32 GetWinningTeamId() const;
 
-    UFUNCTION(BlueprintCallable, Category = "Teams")
+    UFUNCTION(BlueprintCallable, Category="Teams")
     void SetTeamAliveCount(int32 TeamId, int32 AliveCount);
 
-    UFUNCTION(BlueprintPure, Category = "Teams")
+    UFUNCTION(BlueprintPure, Category="Teams")
     int32 GetTeamAliveCount(int32 TeamId) const;
 
 protected:
@@ -77,7 +81,7 @@ protected:
 
     void NotifyMatchFinishedIfReady();
 
-    UFUNCTION(BlueprintImplementableEvent, Category = "Match")
+    UFUNCTION(BlueprintImplementableEvent, Category="Match")
     void OnMatchFinished(int32 TeamId);
 
 private:
