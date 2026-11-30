@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
 #include "TimerManager.h"
 
 URavenWeaponFire::URavenWeaponFire()
@@ -43,7 +44,9 @@ void URavenWeaponFire::StartFiring()
     }
 
     const float SafeFireRate =
-        FMath::Max(0.01f, Weapon->FireRate);
+        FMath::IsFinite(Weapon->FireRate)
+            ? FMath::Max(0.01f, Weapon->FireRate)
+            : 0.1f;
 
     UWorld* World = GetWorld();
 
@@ -95,10 +98,14 @@ void URavenWeaponFire::PerformFire()
     }
 
     const float SafeWeaponRange =
-        FMath::Max(1.0f, WeaponRange);
+        FMath::IsFinite(WeaponRange)
+            ? FMath::Max(1.0f, WeaponRange)
+            : 10000.0f;
 
     const float SafeFireRate =
-        FMath::Max(0.01f, Weapon->FireRate);
+        FMath::IsFinite(Weapon->FireRate)
+            ? FMath::Max(0.01f, Weapon->FireRate)
+            : 0.1f;
 
     const float CurrentTime =
         World->GetTimeSeconds();
@@ -121,6 +128,16 @@ void URavenWeaponFire::PerformFire()
 
     AController* OwnerController =
         OwnerActor->GetInstigatorController();
+
+    if (!OwnerController)
+    {
+        APawn* OwnerPawn = Cast<APawn>(OwnerActor);
+
+        if (IsValid(OwnerPawn))
+        {
+            OwnerController = OwnerPawn->GetController();
+        }
+    }
 
     if (OwnerController)
     {
@@ -163,7 +180,7 @@ void URavenWeaponFire::PerformFire()
     URavenPlayerHealth* TargetHealth =
         HitActor->FindComponentByClass<URavenPlayerHealth>();
 
-    if (TargetHealth)
+    if (IsValid(TargetHealth))
     {
         TargetHealth->TakeDamage(Weapon->Damage);
 
