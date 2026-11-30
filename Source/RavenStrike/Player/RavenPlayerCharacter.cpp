@@ -171,15 +171,8 @@ void ARavenPlayerCharacter::GetLifetimeReplicatedProps(
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-    DOREPLIFETIME(
-        ARavenPlayerCharacter,
-        CurrentWeapon
-    );
-
-    DOREPLIFETIME(
-        ARavenPlayerCharacter,
-        bIsEliminated
-    );
+    DOREPLIFETIME(ARavenPlayerCharacter, CurrentWeapon);
+    DOREPLIFETIME(ARavenPlayerCharacter, bIsEliminated);
 }
 
 void ARavenPlayerCharacter::EquipWeapon(
@@ -411,14 +404,14 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
         "Jump",
         IE_Pressed,
         this,
-        &ACharacter::Jump
+        &ARavenPlayerCharacter::HandleJumpPressed
     );
 
     PlayerInputComponent->BindAction(
         "Jump",
         IE_Released,
         this,
-        &ACharacter::StopJumping
+        &ARavenPlayerCharacter::HandleJumpReleased
     );
 
     PlayerInputComponent->BindAction(
@@ -476,6 +469,26 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
         this,
         &ARavenPlayerCharacter::ToggleCameraView
     );
+}
+
+void ARavenPlayerCharacter::HandleJumpPressed()
+{
+    if (bIsEliminated)
+    {
+        return;
+    }
+
+    Jump();
+}
+
+void ARavenPlayerCharacter::HandleJumpReleased()
+{
+    if (bIsEliminated)
+    {
+        return;
+    }
+
+    StopJumping();
 }
 
 void ARavenPlayerCharacter::MoveForward(float Value)
