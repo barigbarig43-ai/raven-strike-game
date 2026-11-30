@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -13,6 +14,10 @@ protected:
     virtual void BeginPlay() override;
 
     virtual void OnPossess(APawn* InPawn) override;
+
+    void TurnCamera(float Value);
+
+    void LookUpCamera(float Value);
 
 public:
     virtual void SetupInputComponent() override;
