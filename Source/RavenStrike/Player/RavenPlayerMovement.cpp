@@ -19,27 +19,22 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
         return;
     }
 
+    bWantsToSprint = bEnabled;
+
     if (bIsSliding)
     {
-        bWantsToSprint = bEnabled;
         return;
     }
 
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
 
-    if (!Movement)
-    {
-        return;
-    }
-
-    if (Character->bIsCrouched || Movement->IsFalling())
+    if (!Movement || Character->bIsCrouched ||
+        Movement->IsFalling())
     {
         bWantsToSprint = false;
         return;
     }
-
-    bWantsToSprint = bEnabled;
 
     const float SafeWalkSpeed =
         FMath::Max(0.0f, WalkSpeed);
@@ -80,6 +75,13 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
     else
     {
         Character->UnCrouch();
+
+        if (Character->bIsCrouched)
+        {
+            Movement->MaxWalkSpeed =
+                FMath::Max(0.0f, CrouchSpeed);
+            return;
+        }
 
         Movement->MaxWalkSpeed =
             FMath::Max(0.0f, WalkSpeed);
@@ -127,7 +129,6 @@ void URavenPlayerMovement::StartSliding()
     const float SafeSlideDuration =
         FMath::Max(0.1f, SlideDuration);
 
-    PreviousMovementSpeed = Movement->MaxWalkSpeed;
     PreviousGroundFriction = Movement->GroundFriction;
 
     PreviousBrakingDeceleration =
@@ -198,14 +199,23 @@ void URavenPlayerMovement::FinishSliding()
 
     Character->UnCrouch();
 
+    if (Character->bIsCrouched ||
+        Movement->IsFalling())
+    {
+        bWantsToSprint = false;
+
+        Movement->MaxWalkSpeed =
+            FMath::Max(0.0f, CrouchSpeed);
+
+        return;
+    }
+
     const float SafeWalkSpeed =
         FMath::Max(0.0f, WalkSpeed);
 
-    const float SafeRestoreSpeed =
-        FMath::IsFinite(PreviousMovementSpeed)
-            ? FMath::Max(0.0f, PreviousMovementSpeed)
-            : SafeWalkSpeed;
+    const float SafeSprintSpeed =
+        FMath::Max(SafeWalkSpeed, SprintSpeed);
 
     Movement->MaxWalkSpeed =
-        bWantsToSprint ? SafeRestoreSpeed : SafeWalkSpeed;
+        bWantsToSprint ? SafeSprintSpeed : SafeWalkSpeed;
 }
