@@ -44,6 +44,10 @@ private:
 
     TSet<TWeakObjectPtr<ARavenPlayerCharacter>> AlivePlayers;
 
+    // ربط كل لاعب بشخصيته لمعالجة الانقطاع والخروج.
+    TMap<TWeakObjectPtr<AController>,
+         TWeakObjectPtr<ARavenPlayerCharacter>> PlayerCharacters;
+
     int32 NextTeamId = 1;
 
     int32 ParticipatingTeams = 0;
