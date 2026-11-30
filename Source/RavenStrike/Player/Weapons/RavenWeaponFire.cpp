@@ -20,7 +20,9 @@ void URavenWeaponFire::FireWeapon()
 
 void URavenWeaponFire::StartFiring()
 {
-    if (bIsFiring || !IsValid(Weapon))
+    if (bIsFiring ||
+        !IsValid(Weapon) ||
+        Weapon->bIsReloading)
     {
         return;
     }
@@ -28,6 +30,12 @@ void URavenWeaponFire::StartFiring()
     bIsFiring = true;
 
     PerformFire();
+
+    if (!IsValid(Weapon) || Weapon->bIsReloading)
+    {
+        StopFiring();
+        return;
+    }
 
     const float SafeFireRate =
         FMath::Max(0.01f, Weapon->FireRate);
@@ -64,6 +72,12 @@ void URavenWeaponFire::PerformFire()
     if (!GetWorld() ||
         !IsValid(OwnerActor) ||
         !IsValid(Weapon))
+    {
+        StopFiring();
+        return;
+    }
+
+    if (Weapon->bIsReloading)
     {
         StopFiring();
         return;
