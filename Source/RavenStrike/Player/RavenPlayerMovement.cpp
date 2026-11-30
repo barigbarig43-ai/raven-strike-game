@@ -104,6 +104,11 @@ void URavenPlayerMovement::StartSliding()
         return;
     }
 
+    PreviousGroundFriction = Movement->GroundFriction;
+
+    PreviousBrakingDeceleration =
+        Movement->BrakingDecelerationWalking;
+
     bIsSliding = true;
     bWantsToSprint = false;
 
@@ -163,8 +168,10 @@ void URavenPlayerMovement::FinishSliding()
         return;
     }
 
-    Movement->GroundFriction = 8.0f;
-    Movement->BrakingDecelerationWalking = 2048.0f;
+    Movement->GroundFriction = PreviousGroundFriction;
+
+    Movement->BrakingDecelerationWalking =
+        PreviousBrakingDeceleration;
 
     Character->UnCrouch();
 
