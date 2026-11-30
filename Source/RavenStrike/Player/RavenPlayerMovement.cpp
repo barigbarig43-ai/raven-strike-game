@@ -1,3 +1,4 @@
+
 #include "RavenPlayerMovement.h"
 
 #include "GameFramework/Character.h"
@@ -7,6 +8,22 @@
 URavenPlayerMovement::URavenPlayerMovement()
 {
     PrimaryComponentTick.bCanEverTick = false;
+}
+
+void URavenPlayerMovement::EndPlay(
+    const EEndPlayReason::Type EndPlayReason
+)
+{
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            SlideTimerHandle
+        );
+    }
+
+    bIsSliding = false;
+
+    Super::EndPlay(EndPlayReason);
 }
 
 void URavenPlayerMovement::SetSprinting(bool bEnabled)
