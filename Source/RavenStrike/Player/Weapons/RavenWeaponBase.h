@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -35,7 +36,7 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", Replicated)
     int32 CurrentAmmo = 30;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", Replicated)
     int32 ReserveAmmo = 120;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
