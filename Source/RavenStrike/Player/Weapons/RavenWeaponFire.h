@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -35,6 +34,15 @@ public:
     void StopFiring();
 
 private:
+    UFUNCTION(Server, Reliable)
+    void ServerFireWeapon();
+
+    UFUNCTION(Server, Reliable)
+    void ServerStartFiring();
+
+    UFUNCTION(Server, Reliable)
+    void ServerStopFiring();
+
     float LastFireTime = -1000.0f;
 
     FTimerHandle FireTimerHandle;
