@@ -40,5 +40,7 @@ private:
 
     bool bIsFiring = false;
 
+    FTimerHandle FireTimerHandle;
+
     void PerformFire();
 };
