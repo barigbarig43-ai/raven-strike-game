@@ -10,24 +10,36 @@ void URavenPlayerArmor::BeginPlay()
 {
     Super::BeginPlay();
 
-    MaxArmor = FMath::Max(0.0f, MaxArmor);
+    MaxArmor = FMath::IsFinite(MaxArmor)
+        ? FMath::Max(0.0f, MaxArmor)
+        : 100.0f;
+
     CurrentArmor = MaxArmor;
 }
 
 float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
 {
-    if (DamageAmount <= 0.0f)
+    if (!FMath::IsFinite(DamageAmount) ||
+        DamageAmount <= 0.0f)
     {
-        return 0.0f;
+        return FMath::Max(0.0f, DamageAmount);
     }
+
+    CurrentArmor = FMath::Clamp(
+        CurrentArmor,
+        0.0f,
+        MaxArmor
+    );
 
     const float AbsorbedDamage = FMath::Min(
         CurrentArmor,
         DamageAmount
     );
 
+    CurrentArmor -= AbsorbedDamage;
+
     CurrentArmor = FMath::Clamp(
-        CurrentArmor - AbsorbedDamage,
+        CurrentArmor,
         0.0f,
         MaxArmor
     );
