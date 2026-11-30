@@ -7,6 +7,7 @@
 #include "RavenWeaponFire.generated.h"
 
 class ARavenWeaponBase;
+class URavenCameraSetup;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class RAVENSTRIKE_API URavenWeaponFire : public UActorComponent
@@ -64,5 +65,9 @@ private:
 
     FTimerHandle FireTimerHandle;
 
+    FTimerHandle LocalRecoilTimerHandle;
+
     void PerformFire();
+
+    void ApplyLocalRecoil();
 };
