@@ -47,7 +47,6 @@ private:
 
     float PreviousGroundFriction = 0.0f;
     float PreviousBrakingDeceleration = 0.0f;
-    float PreviousMovementSpeed = 0.0f;
 
     FTimerHandle SlideTimerHandle;
 
