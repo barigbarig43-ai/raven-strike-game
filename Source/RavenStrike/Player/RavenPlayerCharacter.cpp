@@ -171,13 +171,18 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
 
 void ARavenPlayerCharacter::MoveForward(float Value)
 {
-    if (!Controller || FMath::IsNearlyZero(Value))
+    if (!Controller)
     {
-        if (PlayerMovement)
-        {
-            PlayerMovement->SetSprinting(false);
-        }
+        return;
+    }
 
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetSprinting(Value >= 0.95f);
+    }
+
+    if (FMath::IsNearlyZero(Value))
+    {
         return;
     }
 
@@ -189,11 +194,6 @@ void ARavenPlayerCharacter::MoveForward(float Value)
         FRotationMatrix(ControlRotation).GetUnitAxis(EAxis::X);
 
     AddMovementInput(Direction, Value);
-
-    if (PlayerMovement)
-    {
-        PlayerMovement->SetSprinting(Value >= 0.95f);
-    }
 }
 
 void ARavenPlayerCharacter::MoveRight(float Value)
