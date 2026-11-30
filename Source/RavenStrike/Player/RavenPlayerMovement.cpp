@@ -25,6 +25,7 @@ void URavenPlayerMovement::EndPlay(
     }
 
     bIsSliding = false;
+    bWantsToSprint = false;
 
     Super::EndPlay(EndPlayReason);
 }
@@ -34,7 +35,13 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
     ARavenPlayerCharacter* Player =
         Cast<ARavenPlayerCharacter>(GetOwner());
 
-    if (!IsValid(Player) || Player->bIsEliminated)
+    if (!IsValid(Player))
+    {
+        return;
+    }
+
+    // بعد الإقصاء نسمح بإلغاء الركض فقط.
+    if (Player->bIsEliminated && bEnabled)
     {
         return;
     }
@@ -42,6 +49,11 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
     ACharacter* Character = Player;
 
     bWantsToSprint = bEnabled;
+
+    if (Player->bIsEliminated)
+    {
+        return;
+    }
 
     if (bIsSliding)
     {
