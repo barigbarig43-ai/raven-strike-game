@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -28,10 +27,19 @@ protected:
         const EEndPlayReason::Type EndPlayReason
     ) override;
 
+    UFUNCTION()
+    void OnRep_CurrentWeapon();
+
+    void EquipWeapon(ARavenWeaponBase* NewWeapon);
+
 public:
     virtual void SetupPlayerInputComponent(
         UInputComponent* PlayerInputComponent
     ) override;
+
+    virtual void GetLifetimeReplicatedProps(
+        TArray<FLifetimeProperty>& OutLifetimeProps
+    ) const override;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float WalkSpeed = 300.0f;
@@ -66,7 +74,7 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<URavenWeaponFire> WeaponFire;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon", ReplicatedUsing=OnRep_CurrentWeapon)
     TObjectPtr<ARavenWeaponBase> CurrentWeapon;
 
     void MoveForward(float Value);
