@@ -52,6 +52,18 @@ void URavenWeaponFire::StopFiring()
     }
 }
 
+void URavenWeaponFire::ReloadWeapon()
+{
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        ServerReloadWeapon_Implementation();
+    }
+    else
+    {
+        ServerReloadWeapon();
+    }
+}
+
 void URavenWeaponFire::ServerFireWeapon_Implementation()
 {
     PerformFire();
@@ -85,7 +97,7 @@ void URavenWeaponFire::ServerStartFiring_Implementation()
         Weapon->bIsReloading ||
         !Weapon->HasAmmo())
     {
-        StopFiring();
+        ServerStopFiring_Implementation();
         return;
     }
 
@@ -116,6 +128,20 @@ void URavenWeaponFire::ServerStopFiring_Implementation()
     }
 }
 
+void URavenWeaponFire::ServerReloadWeapon_Implementation()
+{
+    if (!GetOwner() ||
+        !GetOwner()->HasAuthority() ||
+        !IsValid(Weapon))
+    {
+        return;
+    }
+
+    ServerStopFiring_Implementation();
+
+    Weapon->ReloadWeapon();
+}
+
 void URavenWeaponFire::PerformFire()
 {
     AActor* OwnerActor = GetOwner();
@@ -126,13 +152,13 @@ void URavenWeaponFire::PerformFire()
         !OwnerActor->HasAuthority() ||
         !IsValid(Weapon))
     {
-        StopFiring();
+        ServerStopFiring_Implementation();
         return;
     }
 
     if (Weapon->bIsReloading || !Weapon->HasAmmo())
     {
-        StopFiring();
+        ServerStopFiring_Implementation();
         return;
     }
 
@@ -201,7 +227,7 @@ void URavenWeaponFire::PerformFire()
 
     if (!Weapon->Fire())
     {
-        StopFiring();
+        ServerStopFiring_Implementation();
         return;
     }
 
