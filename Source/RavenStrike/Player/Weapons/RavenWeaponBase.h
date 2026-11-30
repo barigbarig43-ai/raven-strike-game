@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
+#include "RavenWeaponSnapshot.h"
 #include "RavenWeaponBase.generated.h"
 
 class UStaticMeshComponent;
@@ -78,6 +79,16 @@ public:
     void RestoreWeaponState(
         int32 SavedCurrentAmmo,
         int32 SavedReserveAmmo
+    );
+
+    // التقاط بيانات السلاح لحفظها عند انقطاع الاتصال.
+    void CaptureWeaponState(
+        FPlayerWeaponSnapshot& OutSnapshot
+    ) const;
+
+    // تطبيق بيانات السلاح المحفوظة عند إعادة الاتصال.
+    void ApplyWeaponSnapshot(
+        const FPlayerWeaponSnapshot& Snapshot
     );
 
     UFUNCTION(BlueprintPure, Category="Weapon")
