@@ -14,8 +14,14 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!Character || bIsSliding)
+    if (!Character)
     {
+        return;
+    }
+
+    if (bIsSliding)
+    {
+        bWantsToSprint = bEnabled;
         return;
     }
 
@@ -104,13 +110,14 @@ void URavenPlayerMovement::StartSliding()
         return;
     }
 
+    PreviousMovementSpeed = Movement->MaxWalkSpeed;
+
     PreviousGroundFriction = Movement->GroundFriction;
 
     PreviousBrakingDeceleration =
         Movement->BrakingDecelerationWalking;
 
     bIsSliding = true;
-    bWantsToSprint = false;
 
     Character->Crouch();
 
@@ -175,5 +182,6 @@ void URavenPlayerMovement::FinishSliding()
 
     Character->UnCrouch();
 
-    Movement->MaxWalkSpeed = WalkSpeed;
+    Movement->MaxWalkSpeed =
+        bWantsToSprint ? PreviousMovementSpeed : WalkSpeed;
 }
