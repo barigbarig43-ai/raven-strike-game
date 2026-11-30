@@ -44,6 +44,13 @@ public:
         Replicated,
         Category = "Teams"
     )
+    int32 MaxPlayersPerTeam = 5;
+
+    UPROPERTY(
+        BlueprintReadOnly,
+        Replicated,
+        Category = "Teams"
+    )
     TArray<FTeamAliveCount> TeamAliveCounts;
 
     UFUNCTION(BlueprintCallable, Category = "Match")
