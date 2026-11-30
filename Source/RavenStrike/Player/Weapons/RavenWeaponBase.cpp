@@ -105,6 +105,8 @@ bool ARavenWeaponBase::Fire()
         ReserveAmmo
     );
 
+    ForceNetUpdate();
+
     return true;
 }
 
@@ -151,6 +153,8 @@ void ARavenWeaponBase::ReloadWeapon()
         return;
     }
 
+    ForceNetUpdate();
+
     UE_LOG(
         LogTemp,
         Display,
@@ -194,6 +198,8 @@ void ARavenWeaponBase::FinishReload()
 
     bIsReloading = false;
 
+    ForceNetUpdate();
+
     UE_LOG(
         LogTemp,
         Display,
@@ -206,5 +212,6 @@ void ARavenWeaponBase::FinishReload()
 
 bool ARavenWeaponBase::HasAmmo() const
 {
-    return CurrentAmmo > 0 && !bIsReloading;
+    return CurrentAmmo > 0 &&
+           !bIsReloading;
 }
