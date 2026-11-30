@@ -9,6 +9,7 @@
 
 #include "Weapons/RavenWeaponFire.h"
 #include "Weapons/RavenWeaponBase.h"
+#include "Weapons/RavenWeaponSnapshot.h"
 
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -92,9 +93,7 @@ void ARavenPlayerCharacter::BeginPlay()
         );
     }
 
-    // لا ننشئ السلاح هنا.
-    // GameMode هو المسؤول عن تحديد السلاح المناسب
-    // للاعب الجديد أو اللاعب العائد من الانقطاع.
+    // GameMode مسؤول عن إنشاء السلاح المناسب.
 
     if (bIsEliminated)
     {
@@ -164,15 +163,16 @@ bool ARavenPlayerCharacter::RestorePlayerState(
     int32 SavedTeamId,
     float SavedHealth,
     float SavedArmor,
-    int32 SavedCurrentAmmo,
-    int32 SavedReserveAmmo,
+    const FPlayerWeaponSnapshot& SavedWeapon,
     const FVector& SavedLocation,
-    const FRotator& SavedRotation
+    const FRotator& SavedRotation,
+    const FRotator& SavedControlRotation
 )
 {
     if (!HasAuthority() ||
         bIsEliminated ||
         SavedTeamId <= 0 ||
+        SavedHealth <= 0.0f ||
         !FMath::IsFinite(SavedHealth) ||
         !FMath::IsFinite(SavedArmor) ||
         !FMath::IsFinite(SavedLocation.X) ||
@@ -180,7 +180,12 @@ bool ARavenPlayerCharacter::RestorePlayerState(
         !FMath::IsFinite(SavedLocation.Z) ||
         !FMath::IsFinite(SavedRotation.Pitch) ||
         !FMath::IsFinite(SavedRotation.Yaw) ||
-        !FMath::IsFinite(SavedRotation.Roll))
+        !FMath::IsFinite(SavedRotation.Roll) ||
+        !FMath::IsFinite(SavedControlRotation.Pitch) ||
+        !FMath::IsFinite(SavedControlRotation.Yaw) ||
+        !FMath::IsFinite(SavedControlRotation.Roll) ||
+        !SavedWeapon.bIsValid ||
+        !SavedWeapon.WeaponClass)
     {
         return false;
     }
@@ -188,23 +193,47 @@ bool ARavenPlayerCharacter::RestorePlayerState(
     if (!PlayerHealth ||
         !PlayerArmor ||
         !WeaponFire ||
-        !IsValid(CurrentWeapon))
+        !GetWorld())
     {
         UE_LOG(
             LogTemp,
             Warning,
-            TEXT("RAVEN STRIKE: Restore failed. Required components or weapon are missing.")
+            TEXT("RAVEN STRIKE: Restore failed. Required components are missing.")
         );
 
         return false;
     }
 
-    if (SavedHealth <= 0.0f)
+    StopWeaponSystemsOnServer();
+
+    FActorSpawnParameters SpawnParams;
+
+    SpawnParams.Owner = this;
+    SpawnParams.Instigator = this;
+
+    SpawnParams.SpawnCollisionHandlingOverride =
+        ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+    ARavenWeaponBase* RestoredWeapon =
+        GetWorld()->SpawnActor<ARavenWeaponBase>(
+            SavedWeapon.WeaponClass,
+            SavedLocation,
+            SavedRotation,
+            SpawnParams
+        );
+
+    if (!IsValid(RestoredWeapon))
     {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("RAVEN STRIKE: Could not spawn saved weapon.")
+        );
+
         return false;
     }
 
-    StopWeaponSystemsOnServer();
+    RestoredWeapon->ApplyWeaponSnapshot(SavedWeapon);
 
     const bool bLocationRestored = SetActorLocation(
         SavedLocation,
@@ -215,6 +244,8 @@ bool ARavenPlayerCharacter::RestorePlayerState(
 
     if (!bLocationRestored)
     {
+        RestoredWeapon->Destroy();
+
         UE_LOG(
             LogTemp,
             Warning,
@@ -229,17 +260,33 @@ bool ARavenPlayerCharacter::RestorePlayerState(
         ETeleportType::TeleportPhysics
     );
 
+    if (IsValid(CurrentWeapon) &&
+        CurrentWeapon != RestoredWeapon)
+    {
+        CurrentWeapon->Destroy();
+    }
+
+    CurrentWeapon = nullptr;
+
+    EquipWeapon(RestoredWeapon);
+
+    if (CurrentWeapon != RestoredWeapon)
+    {
+        RestoredWeapon->Destroy();
+        return false;
+    }
+
     TeamId = SavedTeamId;
 
     PlayerHealth->RestoreHealth(SavedHealth);
     PlayerArmor->RestoreArmor(SavedArmor);
 
-    CurrentWeapon->RestoreWeaponState(
-        SavedCurrentAmmo,
-        SavedReserveAmmo
-    );
+    if (Controller)
+    {
+        Controller->SetControlRotation(SavedControlRotation);
+    }
 
-    WeaponFire->Weapon = CurrentWeapon;
+    WeaponFire->Weapon = RestoredWeapon;
 
     bSprintRequested = false;
 
