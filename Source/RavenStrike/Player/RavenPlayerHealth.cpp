@@ -1,5 +1,6 @@
 
 #include "RavenPlayerHealth.h"
+
 #include "RavenPlayerArmor.h"
 #include "GameFramework/Actor.h"
 
@@ -12,7 +13,10 @@ void URavenPlayerHealth::BeginPlay()
 {
     Super::BeginPlay();
 
-    MaxHealth = FMath::Max(1.0f, MaxHealth);
+    MaxHealth = FMath::IsFinite(MaxHealth)
+        ? FMath::Max(1.0f, MaxHealth)
+        : 100.0f;
+
     CurrentHealth = MaxHealth;
 
     bDeathEventTriggered = false;
@@ -20,25 +24,29 @@ void URavenPlayerHealth::BeginPlay()
 
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
-    if (DamageAmount <= 0.0f || IsDead())
+    if (!FMath::IsFinite(DamageAmount) ||
+        DamageAmount <= 0.0f ||
+        IsDead() ||
+        !IsValid(this))
     {
         return;
     }
 
     AActor* OwnerActor = GetOwner();
 
-    if (OwnerActor)
+    if (IsValid(OwnerActor))
     {
         URavenPlayerArmor* Armor =
             OwnerActor->FindComponentByClass<URavenPlayerArmor>();
 
-        if (Armor)
+        if (IsValid(Armor))
         {
             DamageAmount = Armor->AbsorbDamage(DamageAmount);
         }
     }
 
-    if (DamageAmount <= 0.0f)
+    if (!FMath::IsFinite(DamageAmount) ||
+        DamageAmount <= 0.0f)
     {
         return;
     }
@@ -65,7 +73,9 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
 
 void URavenPlayerHealth::Heal(float HealAmount)
 {
-    if (HealAmount <= 0.0f || IsDead())
+    if (!FMath::IsFinite(HealAmount) ||
+        HealAmount <= 0.0f ||
+        IsDead())
     {
         return;
     }
