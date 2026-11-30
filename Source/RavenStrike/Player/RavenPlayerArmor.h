@@ -17,11 +17,15 @@ protected:
     virtual void BeginPlay() override;
 
 public:
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Armor")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Armor", Replicated)
     float MaxArmor = 100.0f;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Armor")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Armor", Replicated)
     float CurrentArmor = 100.0f;
+
+    virtual void GetLifetimeReplicatedProps(
+        TArray<FLifetimeProperty>& OutLifetimeProps
+    ) const override;
 
     UFUNCTION(BlueprintCallable, Category="Armor")
     float AbsorbDamage(float DamageAmount);
