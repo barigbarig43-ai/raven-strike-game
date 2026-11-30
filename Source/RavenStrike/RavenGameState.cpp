@@ -7,6 +7,7 @@ ARavenGameState::ARavenGameState()
 {
     WinningTeamId = 0;
     bMatchEnded = false;
+    bMatchFinishedEventTriggered = false;
 }
 
 void ARavenGameState::SetWinningTeam(int32 TeamId)
@@ -21,7 +22,7 @@ void ARavenGameState::SetWinningTeam(int32 TeamId)
 
     ForceNetUpdate();
 
-    OnMatchFinished(WinningTeamId);
+    NotifyMatchFinishedIfReady();
 }
 
 void ARavenGameState::SetTeamAliveCount(
@@ -71,14 +72,26 @@ int32 ARavenGameState::GetTeamAliveCount(int32 TeamId) const
 
 void ARavenGameState::OnRep_WinningTeamId()
 {
+    NotifyMatchFinishedIfReady();
 }
 
 void ARavenGameState::OnRep_MatchEnded()
 {
-    if (bMatchEnded && WinningTeamId > 0)
+    NotifyMatchFinishedIfReady();
+}
+
+void ARavenGameState::NotifyMatchFinishedIfReady()
+{
+    if (!bMatchEnded
+        || WinningTeamId <= 0
+        || bMatchFinishedEventTriggered)
     {
-        OnMatchFinished(WinningTeamId);
+        return;
     }
+
+    bMatchFinishedEventTriggered = true;
+
+    OnMatchFinished(WinningTeamId);
 }
 
 bool ARavenGameState::HasMatchEnded() const
