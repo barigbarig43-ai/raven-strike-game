@@ -19,8 +19,17 @@ public:
     int32 CurrentAmmo = 30;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    int32 ReserveAmmo = 120;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float ReloadDuration = 2.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    bool bIsReloading = false;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void ReloadWeapon();
+
+    UFUNCTION(BlueprintPure, Category="Weapon")
+    bool CanReload() const;
 };
