@@ -30,6 +30,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Armor")
     float AbsorbDamage(float DamageAmount);
 
+    UFUNCTION(BlueprintCallable, Category="Armor|Reconnect")
+    void RestoreArmor(float SavedArmor);
+
     UFUNCTION(BlueprintPure, Category="Armor")
     bool HasArmor() const;
 };
