@@ -66,6 +66,15 @@ public:
         TArray<FLifetimeProperty>& OutLifetimeProps
     ) const override;
 
+    // رقم الفريق: صفر يعني لم يتم تعيين فريق بعد.
+    UPROPERTY(
+        VisibleAnywhere,
+        BlueprintReadOnly,
+        Replicated,
+        Category="Player|Team"
+    )
+    int32 TeamId = 0;
+
     UPROPERTY(
         VisibleAnywhere,
         BlueprintReadOnly,
