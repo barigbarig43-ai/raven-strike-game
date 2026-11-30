@@ -1,3 +1,4 @@
+
 using UnrealBuildTool;
 
 public class RavenStrike : ModuleRules
@@ -13,7 +14,9 @@ public class RavenStrike : ModuleRules
                 "CoreUObject",
                 "Engine",
                 "InputCore",
-                "EnhancedInput"
+                "EnhancedInput",
+                "UMG",
+                "ApplicationCore"
             }
         );
 
