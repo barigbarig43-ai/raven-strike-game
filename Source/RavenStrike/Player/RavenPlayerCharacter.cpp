@@ -13,6 +13,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Math/RotationMatrix.h"
 #include "Net/UnrealNetwork.h"
 
@@ -152,6 +153,25 @@ void ARavenPlayerCharacter::EquipWeapon(
 
     NewWeapon->SetOwner(this);
     NewWeapon->SetInstigator(this);
+
+    if (GetMesh() &&
+        WeaponAttachSocket != NAME_None &&
+        GetMesh()->DoesSocketExist(WeaponAttachSocket))
+    {
+        NewWeapon->AttachToComponent(
+            GetMesh(),
+            FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+            WeaponAttachSocket
+        );
+    }
+    else
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("RAVEN STRIKE: Weapon attachment socket is not configured or does not exist.")
+        );
+    }
 
     if (WeaponFire)
     {
