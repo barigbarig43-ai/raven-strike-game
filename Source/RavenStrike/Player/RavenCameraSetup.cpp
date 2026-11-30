@@ -6,10 +6,18 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Controller.h"
 
 URavenCameraSetup::URavenCameraSetup()
 {
-    PrimaryComponentTick.bCanEverTick = false;
+    PrimaryComponentTick.bCanEverTick = true;
+}
+
+void URavenCameraSetup::BeginPlay()
+{
+    Super::BeginPlay();
+
+    SetupCameras();
 }
 
 void URavenCameraSetup::SetupCameras()
@@ -172,6 +180,115 @@ void URavenCameraSetup::SwitchView()
     bIsFirstPerson = !bIsFirstPerson;
 
     ActivateCurrentCamera();
+}
+
+void URavenCameraSetup::ApplyRecoil()
+{
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!IsValid(Character) ||
+        !Character->IsLocallyControlled())
+    {
+        return;
+    }
+
+    TargetRecoilPitch +=
+        FMath::Max(0.0f, RecoilPitch);
+
+    TargetRecoilPitch = FMath::Min(
+        TargetRecoilPitch,
+        FMath::Max(0.0f, MaxRecoilPitch)
+    );
+
+    const float SafeYaw =
+        FMath::Max(0.0f, RecoilYaw);
+
+    TargetRecoilYaw += FMath::RandRange(
+        -SafeYaw,
+        SafeYaw
+    );
+}
+
+void URavenCameraSetup::TickComponent(
+    float DeltaTime,
+    ELevelTick TickType,
+    FActorComponentTickFunction* ThisTickFunction
+)
+{
+    Super::TickComponent(
+        DeltaTime,
+        TickType,
+        ThisTickFunction
+    );
+
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!IsValid(Character) ||
+        !Character->IsLocallyControlled())
+    {
+        return;
+    }
+
+    AController* Controller = Character->GetController();
+
+    if (!IsValid(Controller))
+    {
+        return;
+    }
+
+    const float SafeRecoverySpeed =
+        FMath::Max(0.1f, RecoilRecoverySpeed);
+
+    const float RecoveryAlpha =
+        FMath::Clamp(
+            DeltaTime * SafeRecoverySpeed,
+            0.0f,
+            1.0f
+        );
+
+    const float PitchStep =
+        FMath::FInterpTo(
+            CurrentRecoilPitch,
+            TargetRecoilPitch,
+            DeltaTime,
+            SafeRecoverySpeed
+        );
+
+    const float YawStep =
+        FMath::FInterpTo(
+            CurrentRecoilYaw,
+            TargetRecoilYaw,
+            DeltaTime,
+            SafeRecoverySpeed
+        );
+
+    const float PitchDelta =
+        PitchStep - CurrentRecoilPitch;
+
+    const float YawDelta =
+        YawStep - CurrentRecoilYaw;
+
+    CurrentRecoilPitch = PitchStep;
+    CurrentRecoilYaw = YawStep;
+
+    TargetRecoilPitch = FMath::Lerp(
+        TargetRecoilPitch,
+        0.0f,
+        RecoveryAlpha
+    );
+
+    TargetRecoilYaw = FMath::Lerp(
+        TargetRecoilYaw,
+        0.0f,
+        RecoveryAlpha
+    );
+
+    if (!FMath::IsNearlyZero(PitchDelta) ||
+        !FMath::IsNearlyZero(YawDelta))
+    {
+        Controller->AddPitchInput(PitchDelta);
+        Controller->AddYawInput(YawDelta);
+    }
 }
 
 bool URavenCameraSetup::IsFirstPerson() const
