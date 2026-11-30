@@ -16,6 +16,12 @@ class RAVENSTRIKE_API URavenWeaponFire : public UActorComponent
 public:
     URavenWeaponFire();
 
+protected:
+    virtual void EndPlay(
+        const EEndPlayReason::Type EndPlayReason
+    ) override;
+
+public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float WeaponRange = 10000.0f;
 
