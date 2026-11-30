@@ -74,6 +74,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void CancelReload();
 
+    UFUNCTION(BlueprintCallable, Category="Weapon|Reconnect")
+    void RestoreWeaponState(
+        int32 SavedCurrentAmmo,
+        int32 SavedReserveAmmo
+    );
+
     UFUNCTION(BlueprintPure, Category="Weapon")
     bool HasAmmo() const;
 };
