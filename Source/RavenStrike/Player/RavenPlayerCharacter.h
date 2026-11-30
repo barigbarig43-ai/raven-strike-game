@@ -74,6 +74,13 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
     float FallSpeed = 1200.0f;
 
+    UPROPERTY(
+        EditAnywhere,
+        BlueprintReadWrite,
+        Category="Weapon|Attachment"
+    )
+    FName WeaponAttachSocket = NAME_None;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Player")
     TObjectPtr<URavenPlayerHealth> PlayerHealth;
 
