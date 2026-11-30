@@ -5,8 +5,9 @@
 #include "RavenPlayerArmor.h"
 #include "RavenPlayerMovement.h"
 #include "RavenCameraSetup.h"
-#include "RavenWeaponFire.h"
-#include "RavenWeaponBase.h"
+
+#include "Weapons/RavenWeaponFire.h"
+#include "Weapons/RavenWeaponBase.h"
 
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
