@@ -69,6 +69,8 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
         AlivePlayers.Add(Player);
     }
 
+    UpdateTeamAliveCount(AssignedTeamId);
+
     UE_LOG(
         LogTemp,
         Log,
@@ -153,6 +155,45 @@ bool ARavenGameMode::TeamHasAlivePlayers(int32 TeamId) const
     return false;
 }
 
+void ARavenGameMode::UpdateTeamAliveCount(int32 TeamId)
+{
+    if (!HasAuthority() || TeamId <= 0)
+    {
+        return;
+    }
+
+    ARavenGameState* MatchState =
+        Cast<ARavenGameState>(GameState);
+
+    if (!IsValid(MatchState))
+    {
+        return;
+    }
+
+    int32 AliveCount = 0;
+
+    const TArray<TWeakObjectPtr<ARavenPlayerCharacter>>* TeamMembers =
+        Teams.Find(TeamId);
+
+    if (TeamMembers)
+    {
+        for (const TWeakObjectPtr<ARavenPlayerCharacter>& Member
+            : *TeamMembers)
+        {
+            ARavenPlayerCharacter* Player = Member.Get();
+
+            if (IsValid(Player)
+                && !Player->bIsEliminated
+                && AlivePlayers.Contains(Member))
+            {
+                ++AliveCount;
+            }
+        }
+    }
+
+    MatchState->SetTeamAliveCount(TeamId, AliveCount);
+}
+
 void ARavenGameMode::NotifyPlayerEliminated(
     ARavenPlayerCharacter* EliminatedPlayer
 )
@@ -163,6 +204,8 @@ void ARavenGameMode::NotifyPlayerEliminated(
     }
 
     AlivePlayers.Remove(EliminatedPlayer);
+
+    UpdateTeamAliveCount(EliminatedPlayer->TeamId);
 
     UE_LOG(
         LogTemp,
@@ -176,6 +219,8 @@ void ARavenGameMode::NotifyPlayerEliminated(
 
 void ARavenGameMode::Logout(AController* Exiting)
 {
+    int32 DisconnectedTeamId = 0;
+
     if (HasAuthority() && IsValid(Exiting))
     {
         const TWeakObjectPtr<AController> ControllerKey(Exiting);
@@ -188,6 +233,8 @@ void ARavenGameMode::Logout(AController* Exiting)
 
         if (IsValid(Player))
         {
+            DisconnectedTeamId = Player->TeamId;
+
             AlivePlayers.Remove(Player);
 
             TArray<TWeakObjectPtr<ARavenPlayerCharacter>>* TeamMembers =
@@ -218,6 +265,11 @@ void ARavenGameMode::Logout(AController* Exiting)
     }
 
     Super::Logout(Exiting);
+
+    if (DisconnectedTeamId > 0)
+    {
+        UpdateTeamAliveCount(DisconnectedTeamId);
+    }
 
     CheckForWinner();
 }
