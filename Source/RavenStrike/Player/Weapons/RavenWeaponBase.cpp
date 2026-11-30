@@ -33,7 +33,6 @@ void ARavenWeaponBase::BeginPlay()
     Super::BeginPlay();
 
     MagazineCapacity = FMath::Max(1, MagazineCapacity);
-
     ReserveAmmo = FMath::Max(0, ReserveAmmo);
 
     ReloadDuration = FMath::IsFinite(ReloadDuration)
@@ -79,20 +78,9 @@ void ARavenWeaponBase::GetLifetimeReplicatedProps(
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-    DOREPLIFETIME(
-        ARavenWeaponBase,
-        CurrentAmmo
-    );
-
-    DOREPLIFETIME(
-        ARavenWeaponBase,
-        ReserveAmmo
-    );
-
-    DOREPLIFETIME(
-        ARavenWeaponBase,
-        bIsReloading
-    );
+    DOREPLIFETIME(ARavenWeaponBase, CurrentAmmo);
+    DOREPLIFETIME(ARavenWeaponBase, ReserveAmmo);
+    DOREPLIFETIME(ARavenWeaponBase, bIsReloading);
 }
 
 bool ARavenWeaponBase::Fire()
@@ -176,6 +164,37 @@ void ARavenWeaponBase::ReloadWeapon()
     );
 }
 
+void ARavenWeaponBase::CancelReload()
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+
+    if (!bIsReloading)
+    {
+        return;
+    }
+
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(
+            ReloadTimerHandle
+        );
+    }
+
+    bIsReloading = false;
+
+    ForceNetUpdate();
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Reload Cancelled."),
+        *WeaponName
+    );
+}
+
 void ARavenWeaponBase::FinishReload()
 {
     if (!HasAuthority() || !bIsReloading)
@@ -206,7 +225,6 @@ void ARavenWeaponBase::FinishReload()
         );
 
     CurrentAmmo = SafeCurrentAmmo + AmmoToLoad;
-
     ReserveAmmo = SafeReserveAmmo - AmmoToLoad;
 
     bIsReloading = false;
