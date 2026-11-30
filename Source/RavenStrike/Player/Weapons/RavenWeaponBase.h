@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TimerManager.h"
 #include "RavenWeaponBase.generated.h"
 
 UCLASS()
@@ -14,6 +15,14 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(
+        const EEndPlayReason::Type EndPlayReason
+    ) override;
+
+private:
+    FTimerHandle ReloadTimerHandle;
+
+    void FinishReload();
 
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
@@ -33,6 +42,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float FireRate = 0.1f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float ReloadDuration = 2.0f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     bool bIsReloading = false;
