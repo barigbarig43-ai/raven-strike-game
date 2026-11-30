@@ -39,6 +39,33 @@ void URavenPlayerArmor::GetLifetimeReplicatedProps(
     DOREPLIFETIME(URavenPlayerArmor, CurrentArmor);
 }
 
+void URavenPlayerArmor::RestoreArmor(float SavedArmor)
+{
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) ||
+        !OwnerActor->HasAuthority() ||
+        !FMath::IsFinite(SavedArmor))
+    {
+        return;
+    }
+
+    if (!FMath::IsFinite(MaxArmor))
+    {
+        MaxArmor = 100.0f;
+    }
+
+    MaxArmor = FMath::Max(0.0f, MaxArmor);
+
+    CurrentArmor = FMath::Clamp(
+        SavedArmor,
+        0.0f,
+        MaxArmor
+    );
+
+    OwnerActor->ForceNetUpdate();
+}
+
 float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
 {
     AActor* OwnerActor = GetOwner();
@@ -91,6 +118,8 @@ float URavenPlayerArmor::AbsorbDamage(float DamageAmount)
         TEXT("Current Armor: %f"),
         CurrentArmor
     );
+
+    OwnerActor->ForceNetUpdate();
 
     return RemainingDamage;
 }
