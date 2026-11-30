@@ -3,6 +3,7 @@
 
 #include "RavenPlayerArmor.h"
 #include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
 
 URavenPlayerHealth::URavenPlayerHealth()
 {
@@ -15,7 +16,9 @@ void URavenPlayerHealth::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (!GetOwner() || !GetOwner()->HasAuthority())
+    AActor* OwnerActor = GetOwner();
+
+    if (!IsValid(OwnerActor) || !OwnerActor->HasAuthority())
     {
         return;
     }
@@ -27,6 +30,16 @@ void URavenPlayerHealth::BeginPlay()
     CurrentHealth = MaxHealth;
 
     bDeathEventTriggered = false;
+}
+
+void URavenPlayerHealth::GetLifetimeReplicatedProps(
+    TArray<FLifetimeProperty>& OutLifetimeProps
+) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(URavenPlayerHealth, MaxHealth);
+    DOREPLIFETIME(URavenPlayerHealth, CurrentHealth);
 }
 
 void URavenPlayerHealth::TakeDamage(float DamageAmount)
