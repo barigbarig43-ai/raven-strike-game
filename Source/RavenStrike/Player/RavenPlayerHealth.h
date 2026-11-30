@@ -41,6 +41,10 @@ public:
     UFUNCTION(BlueprintCallable, Category="Health")
     void Heal(float HealAmount);
 
+    // استعادة الصحة من بيانات إعادة الاتصال على الخادم.
+    UFUNCTION(BlueprintCallable, Category="Health|Reconnect")
+    void RestoreHealth(float SavedHealth);
+
     UFUNCTION(BlueprintPure, Category="Health")
     bool IsDead() const;
 };
