@@ -68,15 +68,28 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
 
     PlayerCharacters.Add(NewPlayer, Player);
 
-    if (Player->TeamId > 0)
+    // إنشاء السلاح الافتراضي إذا لم يكن لدى اللاعب سلاح.
+    if (!IsValid(Player->CurrentWeapon))
     {
-        return;
+        Player->InitializeDefaultWeapon();
     }
 
-    const int32 AssignedTeamId = AssignPlayerToTeam(Player);
+    // الاحتفاظ بالفريق الحالي إذا كان اللاعب يملك TeamId.
+    int32 AssignedTeamId = Player->TeamId;
 
     if (AssignedTeamId <= 0)
     {
+        AssignedTeamId = AssignPlayerToTeam(Player);
+    }
+
+    if (AssignedTeamId <= 0)
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("RAVEN STRIKE: Could not assign player to a team.")
+        );
+
         return;
     }
 
@@ -90,6 +103,29 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
     {
         PlayerState->TeamId = AssignedTeamId;
         PlayerState->ForceNetUpdate();
+    }
+
+    // التأكد من وجود الشخصية ضمن أعضاء فريقها دون تكرارها.
+    TArray<TWeakObjectPtr<ARavenPlayerCharacter>>* TeamMembers =
+        Teams.Find(AssignedTeamId);
+
+    if (!TeamMembers)
+    {
+        TArray<TWeakObjectPtr<ARavenPlayerCharacter>> NewTeam;
+        NewTeam.Add(Player);
+
+        Teams.Add(AssignedTeamId, MoveTemp(NewTeam));
+    }
+    else
+    {
+        const bool bAlreadyMember = TeamMembers->Contains(
+            TWeakObjectPtr<ARavenPlayerCharacter>(Player)
+        );
+
+        if (!bAlreadyMember)
+        {
+            TeamMembers->Add(Player);
+        }
     }
 
     if (!Player->bIsEliminated)
