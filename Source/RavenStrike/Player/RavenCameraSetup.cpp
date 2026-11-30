@@ -1,10 +1,10 @@
+
 #include "RavenCameraSetup.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/Controller.h"
 
 URavenCameraSetup::URavenCameraSetup()
 {
@@ -27,8 +27,16 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
+    if (!Movement)
+    {
+        return;
+    }
+
     Character->bUseControllerRotationYaw = false;
-    Character->GetCharacterMovement()->bOrientRotationToMovement = true;
+    Movement->bOrientRotationToMovement = true;
 
     CameraBoom = NewObject<USpringArmComponent>(
         Character,
@@ -44,6 +52,8 @@ void URavenCameraSetup::SetupCameras()
     CameraBoom->TargetArmLength = ThirdPersonArmLength;
     CameraBoom->bUsePawnControlRotation = true;
     CameraBoom->bDoCollisionTest = true;
+    CameraBoom->bEnableCameraLag = true;
+    CameraBoom->CameraLagSpeed = 10.0f;
     CameraBoom->RegisterComponent();
 
     ThirdPersonCamera = NewObject<UCameraComponent>(
@@ -70,7 +80,10 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
-    FirstPersonCamera->SetupAttachment(Character->GetRootComponent());
+    FirstPersonCamera->SetupAttachment(
+        Character->GetRootComponent()
+    );
+
     FirstPersonCamera->SetRelativeLocation(FirstPersonOffset);
     FirstPersonCamera->bUsePawnControlRotation = true;
     FirstPersonCamera->RegisterComponent();
@@ -91,15 +104,23 @@ void URavenCameraSetup::ActivateCurrentCamera()
         return;
     }
 
+    UCharacterMovementComponent* Movement =
+        Character->GetCharacterMovement();
+
+    if (!Movement)
+    {
+        return;
+    }
+
     if (bIsFirstPerson)
     {
         Character->bUseControllerRotationYaw = true;
-        Character->GetCharacterMovement()->bOrientRotationToMovement = false;
+        Movement->bOrientRotationToMovement = false;
     }
     else
     {
         Character->bUseControllerRotationYaw = false;
-        Character->GetCharacterMovement()->bOrientRotationToMovement = true;
+        Movement->bOrientRotationToMovement = true;
     }
 
     FirstPersonCamera->SetActive(bIsFirstPerson);
