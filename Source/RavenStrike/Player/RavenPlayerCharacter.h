@@ -12,6 +12,7 @@ class URavenCameraSetup;
 class URavenWeaponFire;
 class ARavenWeaponBase;
 class UInputComponent;
+struct FPlayerWeaponSnapshot;
 
 UCLASS()
 class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
@@ -21,10 +22,8 @@ class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
 public:
     ARavenPlayerCharacter();
 
-    // إنشاء السلاح الافتراضي للاعب الجديد بواسطة GameMode.
     void InitializeDefaultWeapon();
 
-    // إيقاف أنظمة السلاح مباشرة على الخادم.
     void StopWeaponSystemsOnServer();
 
 protected:
@@ -52,7 +51,6 @@ protected:
 private:
     bool bSprintRequested = false;
 
-    // يُحتفظ به للتوافق مع منطق الإعداد السابق.
     bool bSkipDefaultWeaponSpawn = false;
 
     void SetSprintRequested(bool bEnabled);
@@ -139,18 +137,17 @@ public:
     )
     TObjectPtr<ARavenWeaponBase> CurrentWeapon;
 
-    // يضبطه الخادم قبل BeginPlay عند استعادة اللاعب.
     void SetSkipDefaultWeaponSpawn(bool bSkip);
 
-    // تطبيق حالة اللاعب المحفوظة بعد تهيئة الشخصية.
+    // استعادة حالة اللاعب والسلاح واتجاه الكاميرا.
     bool RestorePlayerState(
         int32 SavedTeamId,
         float SavedHealth,
         float SavedArmor,
-        int32 SavedCurrentAmmo,
-        int32 SavedReserveAmmo,
+        const FPlayerWeaponSnapshot& SavedWeapon,
         const FVector& SavedLocation,
-        const FRotator& SavedRotation
+        const FRotator& SavedRotation,
+        const FRotator& SavedControlRotation
     );
 
     UFUNCTION(BlueprintCallable, Category="Movement")
