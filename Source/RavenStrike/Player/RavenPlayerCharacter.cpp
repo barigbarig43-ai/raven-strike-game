@@ -40,12 +40,15 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
 
     UCharacterMovementComponent* Movement = GetCharacterMovement();
 
-    Movement->MaxWalkSpeed = WalkSpeed;
-    Movement->MaxWalkSpeedCrouched = CrouchSpeed;
+    if (Movement)
+    {
+        Movement->MaxWalkSpeed = WalkSpeed;
+        Movement->MaxWalkSpeedCrouched = CrouchSpeed;
 
-    Movement->JumpZVelocity = JumpHeight;
-    Movement->GravityScale = GravityScale;
-    Movement->MaxFallSpeed = FallSpeed;
+        Movement->JumpZVelocity = JumpHeight;
+        Movement->GravityScale = GravityScale;
+        Movement->MaxFallSpeed = FallSpeed;
+    }
 }
 
 void ARavenPlayerCharacter::BeginPlay()
@@ -96,6 +99,26 @@ void ARavenPlayerCharacter::BeginPlay()
             WeaponFire->Weapon = CurrentWeapon;
         }
     }
+}
+
+void ARavenPlayerCharacter::EndPlay(
+    const EEndPlayReason::Type EndPlayReason
+)
+{
+    StopWeaponFiring();
+
+    if (WeaponFire)
+    {
+        WeaponFire->Weapon = nullptr;
+    }
+
+    if (IsValid(CurrentWeapon))
+    {
+        CurrentWeapon->Destroy();
+        CurrentWeapon = nullptr;
+    }
+
+    Super::EndPlay(EndPlayReason);
 }
 
 void ARavenPlayerCharacter::SetupPlayerInputComponent(
@@ -183,6 +206,13 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
         this,
         &ARavenPlayerCharacter::ReloadWeapon
     );
+
+    PlayerInputComponent->BindAction(
+        "ToggleCamera",
+        IE_Pressed,
+        this,
+        &ARavenPlayerCharacter::ToggleCameraView
+    );
 }
 
 void ARavenPlayerCharacter::MoveForward(float Value)
@@ -194,9 +224,13 @@ void ARavenPlayerCharacter::MoveForward(float Value)
 
     if (PlayerMovement)
     {
+        const UCharacterMovementComponent* Movement =
+            GetCharacterMovement();
+
         const bool bShouldSprint =
             Value >= 0.95f &&
-            !GetCharacterMovement()->IsFalling();
+            Movement &&
+            !Movement->IsFalling();
 
         PlayerMovement->SetSprinting(bShouldSprint);
     }
