@@ -1,4 +1,3 @@
-
 #include "RavenPlayerMovement.h"
 
 #include "GameFramework/Character.h"
@@ -29,8 +28,7 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
     UCharacterMovementComponent* Movement =
         Character->GetCharacterMovement();
 
-    if (!Movement ||
-        Character->bIsCrouched ||
+    if (!Movement || Character->bIsCrouched ||
         Movement->IsFalling())
     {
         bWantsToSprint = false;
@@ -81,7 +79,6 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
         {
             Movement->MaxWalkSpeed =
                 FMath::Max(0.0f, CrouchSpeed);
-
             return;
         }
 
@@ -94,9 +91,7 @@ void URavenPlayerMovement::StartSliding()
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character) ||
-        bIsSliding ||
-        !GetWorld())
+    if (!IsValid(Character) || bIsSliding || !GetWorld())
     {
         return;
     }
@@ -211,12 +206,15 @@ void URavenPlayerMovement::FinishSliding()
 
     if (Movement->IsFalling())
     {
+        bWantsToSprint = false;
         Movement->MaxWalkSpeed = SafeWalkSpeed;
         return;
     }
 
     if (Character->bIsCrouched)
     {
+        bWantsToSprint = false;
+
         Movement->MaxWalkSpeed =
             FMath::Max(0.0f, CrouchSpeed);
 
