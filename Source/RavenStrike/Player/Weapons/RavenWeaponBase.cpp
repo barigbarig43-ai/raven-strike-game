@@ -1,6 +1,7 @@
 
 #include "RavenWeaponBase.h"
 
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
@@ -11,6 +12,18 @@ ARavenWeaponBase::ARavenWeaponBase()
 
     bReplicates = true;
     SetReplicateMovement(false);
+
+    WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(
+        TEXT("WeaponMesh")
+    );
+
+    SetRootComponent(WeaponMesh);
+
+    WeaponMesh->SetCollisionEnabled(
+        ECollisionEnabled::NoCollision
+    );
+
+    WeaponMesh->SetIsReplicated(false);
 
     CurrentAmmo = MagazineCapacity;
 }
