@@ -1,3 +1,4 @@
+
 #include "RavenWeaponBase.h"
 
 #include "Engine/World.h"
@@ -68,6 +69,11 @@ void ARavenWeaponBase::GetLifetimeReplicatedProps(
     DOREPLIFETIME(
         ARavenWeaponBase,
         CurrentAmmo
+    );
+
+    DOREPLIFETIME(
+        ARavenWeaponBase,
+        ReserveAmmo
     );
 
     DOREPLIFETIME(
