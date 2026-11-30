@@ -16,6 +16,7 @@ void ARavenWeaponBase::BeginPlay()
     Super::BeginPlay();
 
     MagazineCapacity = FMath::Max(1, MagazineCapacity);
+
     ReserveAmmo = FMath::Max(0, ReserveAmmo);
 
     ReloadDuration = FMath::IsFinite(ReloadDuration)
@@ -62,7 +63,7 @@ bool ARavenWeaponBase::Fire()
         return false;
     }
 
-    CurrentAmmo--;
+    CurrentAmmo = FMath::Max(0, CurrentAmmo - 1);
 
     UE_LOG(
         LogTemp,
@@ -91,6 +92,10 @@ void ARavenWeaponBase::ReloadWeapon()
     {
         return;
     }
+
+    ReloadDuration = FMath::IsFinite(ReloadDuration)
+        ? FMath::Max(0.1f, ReloadDuration)
+        : 2.0f;
 
     bIsReloading = true;
 
@@ -129,7 +134,11 @@ void ARavenWeaponBase::FinishReload()
         FMath::Max(1, MagazineCapacity);
 
     const int32 SafeCurrentAmmo =
-        FMath::Clamp(CurrentAmmo, 0, SafeMagazineCapacity);
+        FMath::Clamp(
+            CurrentAmmo,
+            0,
+            SafeMagazineCapacity
+        );
 
     const int32 SafeReserveAmmo =
         FMath::Max(0, ReserveAmmo);
@@ -138,9 +147,13 @@ void ARavenWeaponBase::FinishReload()
         SafeMagazineCapacity - SafeCurrentAmmo;
 
     const int32 AmmoToLoad =
-        FMath::Min(AmmoNeeded, SafeReserveAmmo);
+        FMath::Min(
+            AmmoNeeded,
+            SafeReserveAmmo
+        );
 
     CurrentAmmo = SafeCurrentAmmo + AmmoToLoad;
+
     ReserveAmmo = SafeReserveAmmo - AmmoToLoad;
 
     bIsReloading = false;
