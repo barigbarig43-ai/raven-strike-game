@@ -5,6 +5,18 @@
 #include "GameFramework/GameStateBase.h"
 #include "RavenGameState.generated.h"
 
+USTRUCT(BlueprintType)
+struct FTeamAliveCount
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Teams")
+    int32 TeamId = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Teams")
+    int32 AlivePlayers = 0;
+};
+
 UCLASS()
 class RAVENSTRIKE_API ARavenGameState : public AGameStateBase
 {
@@ -27,6 +39,13 @@ public:
     )
     bool bMatchEnded = false;
 
+    UPROPERTY(
+        BlueprintReadOnly,
+        Replicated,
+        Category = "Teams"
+    )
+    TArray<FTeamAliveCount> TeamAliveCounts;
+
     UFUNCTION(BlueprintCallable, Category = "Match")
     void SetWinningTeam(int32 TeamId);
 
@@ -36,6 +55,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Match")
     int32 GetWinningTeamId() const;
 
+    UFUNCTION(BlueprintCallable, Category = "Teams")
+    void SetTeamAliveCount(int32 TeamId, int32 AliveCount);
+
+    UFUNCTION(BlueprintPure, Category = "Teams")
+    int32 GetTeamAliveCount(int32 TeamId) const;
+
 protected:
     UFUNCTION()
     void OnRep_WinningTeamId();
@@ -43,7 +68,6 @@ protected:
     UFUNCTION()
     void OnRep_MatchEnded();
 
-    // حدث يمكن تنفيذه في Blueprint عند انتهاء المباراة.
     UFUNCTION(BlueprintImplementableEvent, Category = "Match")
     void OnMatchFinished(int32 TeamId);
 
