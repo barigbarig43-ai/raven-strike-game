@@ -3,7 +3,6 @@
 
 #include "RavenWeaponBase.h"
 #include "Player/RavenPlayerCharacter.h"
-#include "Player/RavenPlayerHealth.h"
 #include "Player/RavenCameraSetup.h"
 
 #include "Engine/World.h"
@@ -56,7 +55,12 @@ void URavenWeaponFire::FireWeapon()
 {
     AActor* Owner = GetOwner();
 
-    if (!IsValid(Owner))
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Owner) ||
+        !IsValid(Character) ||
+        Character->bIsEliminated)
     {
         return;
     }
@@ -75,7 +79,12 @@ void URavenWeaponFire::StartFiring()
 {
     AActor* Owner = GetOwner();
 
-    if (!IsValid(Owner))
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Owner) ||
+        !IsValid(Character) ||
+        Character->bIsEliminated)
     {
         return;
     }
@@ -145,7 +154,12 @@ void URavenWeaponFire::ReloadWeapon()
 {
     AActor* Owner = GetOwner();
 
-    if (!IsValid(Owner))
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Owner) ||
+        !IsValid(Character) ||
+        Character->bIsEliminated)
     {
         return;
     }
@@ -171,8 +185,13 @@ void URavenWeaponFire::ApplyLocalRecoil()
 {
     AActor* Owner = GetOwner();
 
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
     if (!IsValid(Owner) ||
-        !Owner->IsLocallyControlled())
+        !Owner->IsLocallyControlled() ||
+        !IsValid(Character) ||
+        Character->bIsEliminated)
     {
         if (GetWorld())
         {
@@ -184,11 +203,7 @@ void URavenWeaponFire::ApplyLocalRecoil()
         return;
     }
 
-    ARavenPlayerCharacter* Character =
-        Cast<ARavenPlayerCharacter>(Owner);
-
-    if (!IsValid(Character) ||
-        !Character->PlayerCamera ||
+    if (!Character->PlayerCamera ||
         !IsValid(Weapon) ||
         Weapon->bIsReloading ||
         Weapon->CurrentAmmo <= 0)
@@ -215,8 +230,13 @@ void URavenWeaponFire::ServerStartFiring_Implementation()
 {
     AActor* Owner = GetOwner();
 
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
     if (!IsValid(Owner) ||
         !Owner->HasAuthority() ||
+        !IsValid(Character) ||
+        Character->bIsEliminated ||
         bIsFiring ||
         !IsValid(Weapon) ||
         Weapon->bIsReloading ||
@@ -269,7 +289,13 @@ void URavenWeaponFire::ServerReloadWeapon_Implementation()
 {
     AActor* Owner = GetOwner();
 
-    if (!IsValid(Owner) || !Owner->HasAuthority())
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
+    if (!IsValid(Owner) ||
+        !Owner->HasAuthority() ||
+        !IsValid(Character) ||
+        Character->bIsEliminated)
     {
         return;
     }
@@ -286,8 +312,13 @@ void URavenWeaponFire::PerformFire()
 {
     AActor* Owner = GetOwner();
 
+    ARavenPlayerCharacter* Character =
+        Cast<ARavenPlayerCharacter>(Owner);
+
     if (!IsValid(Owner) ||
         !Owner->HasAuthority() ||
+        !IsValid(Character) ||
+        Character->bIsEliminated ||
         !GetWorld() ||
         !IsValid(Weapon))
     {
