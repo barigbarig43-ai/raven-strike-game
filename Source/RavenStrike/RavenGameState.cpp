@@ -26,6 +26,25 @@ void ARavenGameState::SetWinningTeam(int32 TeamId)
     NotifyMatchFinishedIfReady();
 }
 
+void ARavenGameState::EndMatchWithoutWinner()
+{
+    if (!HasAuthority() || bMatchEnded)
+    {
+        return;
+    }
+
+    WinningTeamId = 0;
+    bMatchEnded = true;
+
+    ForceNetUpdate();
+
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT("RAVEN STRIKE: Match ended without a winner.")
+    );
+}
+
 void ARavenGameState::SetTeamAliveCount(
     int32 TeamId,
     int32 AliveCount
@@ -36,12 +55,13 @@ void ARavenGameState::SetTeamAliveCount(
         return;
     }
 
-    FTeamAliveCount* ExistingCount = TeamAliveCounts.FindByPredicate(
-        [TeamId](const FTeamAliveCount& Entry)
-        {
-            return Entry.TeamId == TeamId;
-        }
-    );
+    FTeamAliveCount* ExistingCount =
+        TeamAliveCounts.FindByPredicate(
+            [TeamId](const FTeamAliveCount& Entry)
+            {
+                return Entry.TeamId == TeamId;
+            }
+        );
 
     if (ExistingCount)
     {
@@ -61,12 +81,13 @@ void ARavenGameState::SetTeamAliveCount(
 
 int32 ARavenGameState::GetTeamAliveCount(int32 TeamId) const
 {
-    const FTeamAliveCount* FoundCount = TeamAliveCounts.FindByPredicate(
-        [TeamId](const FTeamAliveCount& Entry)
-        {
-            return Entry.TeamId == TeamId;
-        }
-    );
+    const FTeamAliveCount* FoundCount =
+        TeamAliveCounts.FindByPredicate(
+            [TeamId](const FTeamAliveCount& Entry)
+            {
+                return Entry.TeamId == TeamId;
+            }
+        );
 
     return FoundCount ? FoundCount->AlivePlayers : 0;
 }
@@ -83,9 +104,7 @@ void ARavenGameState::OnRep_MatchEnded()
 
 void ARavenGameState::NotifyMatchFinishedIfReady()
 {
-    if (!bMatchEnded
-        || WinningTeamId <= 0
-        || bMatchFinishedEventTriggered)
+    if (!bMatchEnded || bMatchFinishedEventTriggered)
     {
         return;
     }
