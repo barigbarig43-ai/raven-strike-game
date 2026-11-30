@@ -9,6 +9,7 @@ class URavenPlayerArmor;
 class URavenPlayerMovement;
 class URavenCameraSetup;
 class URavenWeaponFire;
+class ARavenWeaponBase;
 class UInputComponent;
 
 UCLASS()
@@ -53,6 +54,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<URavenWeaponFire> WeaponFire;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    TObjectPtr<ARavenWeaponBase> CurrentWeapon;
+
     void MoveForward(float Value);
     void MoveRight(float Value);
 
@@ -67,4 +71,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void StopWeaponFiring();
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void ReloadWeapon();
 };
