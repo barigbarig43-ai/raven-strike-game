@@ -4,6 +4,7 @@
 #include "RavenPlayerArmor.h"
 #include "RavenPlayerMovement.h"
 #include "RavenCameraSetup.h"
+#include "RavenWeaponFire.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -28,6 +29,10 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
 
     PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(
         TEXT("PlayerCamera")
+    );
+
+    WeaponFire = CreateDefaultSubobject<URavenWeaponFire>(
+        TEXT("WeaponFire")
     );
 
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
@@ -175,5 +180,21 @@ void ARavenPlayerCharacter::ToggleCameraView()
     if (PlayerCamera)
     {
         PlayerCamera->SwitchView();
+    }
+}
+
+void ARavenPlayerCharacter::StartWeaponFiring()
+{
+    if (WeaponFire)
+    {
+        WeaponFire->StartFiring();
+    }
+}
+
+void ARavenPlayerCharacter::StopWeaponFiring()
+{
+    if (WeaponFire)
+    {
+        WeaponFire->StopFiring();
     }
 }
