@@ -4,6 +4,7 @@
 #include "RavenGameState.h"
 #include "Player/RavenPlayerCharacter.h"
 #include "Player/RavenPlayerController.h"
+#include "UI/RavenMatchHUD.h"
 
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Controller.h"
@@ -13,6 +14,7 @@ ARavenGameMode::ARavenGameMode()
     DefaultPawnClass = ARavenPlayerCharacter::StaticClass();
     PlayerControllerClass = ARavenPlayerController::StaticClass();
     GameStateClass = ARavenGameState::StaticClass();
+    HUDClass = ARavenMatchHUD::StaticClass();
 
     MaxPlayersPerTeam = 5;
 }
@@ -45,10 +47,8 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
         return;
     }
 
-    // حفظ مرجع الشخصية المرتبطة بوحدة التحكم.
     PlayerCharacters.Add(NewPlayer, Player);
 
-    // منع إنشاء فريق جديد للاعب لديه فريق بالفعل.
     if (Player->TeamId > 0)
     {
         return;
@@ -186,7 +186,6 @@ void ARavenGameMode::Logout(AController* Exiting)
         ARavenPlayerCharacter* Player =
             FoundPlayer ? FoundPlayer->Get() : nullptr;
 
-        // استخدام الشخصية المحفوظة حتى لو فقدت وحدة التحكم امتلاكها.
         if (IsValid(Player))
         {
             AlivePlayers.Remove(Player);
