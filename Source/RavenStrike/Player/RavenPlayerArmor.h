@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -24,4 +25,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Armor")
     float AbsorbDamage(float DamageAmount);
+
+    UFUNCTION(BlueprintPure, Category="Armor")
+    bool HasArmor() const;
 };
