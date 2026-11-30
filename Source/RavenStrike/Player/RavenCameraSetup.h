@@ -35,6 +35,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Recoil")
     float MaxRecoilPitch = 12.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Recoil")
+    float MaxRecoilYaw = 5.0f;
+
     UFUNCTION(BlueprintCallable, Category="Camera")
     void SetupCameras();
 
@@ -47,7 +50,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Camera")
     void ApplyRecoil();
 
-    UFUNCTION(BlueprintCallable, Category="Camera")
+    UFUNCTION(BlueprintPure, Category="Camera")
     bool IsFirstPerson() const;
 
 protected:
