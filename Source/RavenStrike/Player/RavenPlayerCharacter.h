@@ -46,6 +46,9 @@ protected:
 private:
     bool bSprintRequested = false;
 
+    // يمنع إنشاء سلاح افتراضي عند استعادة اللاعب.
+    bool bSkipDefaultWeaponSpawn = false;
+
     void SetSprintRequested(bool bEnabled);
 
     UFUNCTION(Server, Reliable)
@@ -66,7 +69,6 @@ public:
         TArray<FLifetimeProperty>& OutLifetimeProps
     ) const override;
 
-    // رقم الفريق: صفر يعني لم يتم تعيين فريق بعد.
     UPROPERTY(
         VisibleAnywhere,
         BlueprintReadOnly,
@@ -130,6 +132,20 @@ public:
         ReplicatedUsing=OnRep_CurrentWeapon
     )
     TObjectPtr<ARavenWeaponBase> CurrentWeapon;
+
+    // يضبطه الخادم قبل BeginPlay عند استعادة اللاعب.
+    void SetSkipDefaultWeaponSpawn(bool bSkip);
+
+    // تطبيق حالة اللاعب المحفوظة بعد تهيئة الشخصية.
+    bool RestorePlayerState(
+        int32 SavedTeamId,
+        float SavedHealth,
+        float SavedArmor,
+        int32 SavedCurrentAmmo,
+        int32 SavedReserveAmmo,
+        const FVector& SavedLocation,
+        const FRotator& SavedRotation
+    );
 
     UFUNCTION(BlueprintCallable, Category="Movement")
     void MoveForward(float Value);
