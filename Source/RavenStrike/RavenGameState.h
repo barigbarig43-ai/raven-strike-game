@@ -68,8 +68,13 @@ protected:
     UFUNCTION()
     void OnRep_MatchEnded();
 
+    void NotifyMatchFinishedIfReady();
+
     UFUNCTION(BlueprintImplementableEvent, Category = "Match")
     void OnMatchFinished(int32 TeamId);
+
+private:
+    bool bMatchFinishedEventTriggered = false;
 
 public:
     virtual void GetLifetimeReplicatedProps(
