@@ -9,17 +9,15 @@ class ARavenPlayerCharacter;
 class APlayerController;
 class AController;
 
-// بيانات اللاعب التي سيحفظها الخادم عند انقطاع الاتصال.
+// بيانات اللاعب المحفوظة عند انقطاع الاتصال.
 USTRUCT(BlueprintType)
 struct FPlayerReconnectSnapshot
 {
     GENERATED_BODY()
 
-    // حالة الفريق
     UPROPERTY()
     int32 TeamId = 0;
 
-    // حالة اللاعب
     UPROPERTY()
     float CurrentHealth = 100.0f;
 
@@ -29,7 +27,6 @@ struct FPlayerReconnectSnapshot
     UPROPERTY()
     bool bWasEliminated = false;
 
-    // حالة السلاح والذخيرة
     UPROPERTY()
     bool bHadWeapon = false;
 
@@ -42,16 +39,34 @@ struct FPlayerReconnectSnapshot
     UPROPERTY()
     int32 ReserveAmmo = 120;
 
-    // موقع اللاعب واتجاهه
     UPROPERTY()
     FVector Location = FVector::ZeroVector;
 
     UPROPERTY()
     FRotator Rotation = FRotator::ZeroRotator;
 
-    // صلاحية بيانات الحفظ
+    // اتجاه تحكم اللاعب والكاميرا.
+    UPROPERTY()
+    FRotator ControlRotation = FRotator::ZeroRotator;
+
     UPROPERTY()
     bool bIsValid = false;
+};
+
+// عضوية الحساب في الفريق مستقلة عن شخصية اللاعب.
+USTRUCT()
+struct FPlayerTeamMembership
+{
+    GENERATED_BODY()
+
+    UPROPERTY()
+    int32 TeamId = 0;
+
+    UPROPERTY()
+    bool bReconnectPending = false;
+
+    UPROPERTY()
+    bool bEliminated = false;
 };
 
 UCLASS()
@@ -93,21 +108,26 @@ protected:
     void CheckForWinner();
 
 private:
-    // الفرق الحالية
+    // الشخصيات الموجودة حالياً في كل فريق.
     TMap<int32, TArray<TWeakObjectPtr<ARavenPlayerCharacter>>> Teams;
 
-    // اللاعبون الأحياء المتصلون فقط
+    // اللاعبون الأحياء والمتصلون فقط.
     TSet<TWeakObjectPtr<ARavenPlayerCharacter>> AlivePlayers;
 
-    TMap<TWeakObjectPtr<AController>,
-         TWeakObjectPtr<ARavenPlayerCharacter>> PlayerCharacters;
+    // ربط الاتصال الحالي بشخصية اللاعب.
+    TMap<
+        TWeakObjectPtr<AController>,
+        TWeakObjectPtr<ARavenPlayerCharacter>
+    > PlayerCharacters;
 
-    // بيانات إعادة الاتصال، مفتاحها هو معرف الحساب الموثق.
-    // لا تستخدم اسم اللاعب أو معرفاً يرسله العميل كهوية موثوقة.
+    // بيانات اللاعب المحفوظة، بمفتاح معرف الحساب الموثق.
     TMap<FString, FPlayerReconnectSnapshot> ReconnectSnapshots;
 
-    // وقت انتهاء مهلة العودة لكل حساب.
+    // وقت انتهاء مهلة إعادة الاتصال لكل حساب.
     TMap<FString, double> ReconnectExpiryTimes;
+
+    // عضوية الفريق وحالة الإقصاء مستقلة عن شخصية اللاعب.
+    TMap<FString, FPlayerTeamMembership> AccountTeamMemberships;
 
     int32 NextTeamId = 1;
 
