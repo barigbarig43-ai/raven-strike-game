@@ -29,6 +29,16 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void FireWeapon();
 
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void StartFiring();
+
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void StopFiring();
+
 private:
     float LastFireTime = -1000.0f;
+
+    bool bIsFiring = false;
+
+    void PerformFire();
 };
