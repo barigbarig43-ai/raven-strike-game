@@ -2,6 +2,8 @@
 #include "RavenGameMode.h"
 
 #include "RavenGameState.h"
+#include "RavenPlayerState.h"
+
 #include "Player/RavenPlayerCharacter.h"
 #include "Player/RavenPlayerController.h"
 #include "UI/RavenMatchHUD.h"
@@ -13,6 +15,7 @@ ARavenGameMode::ARavenGameMode()
 {
     DefaultPawnClass = ARavenPlayerCharacter::StaticClass();
     PlayerControllerClass = ARavenPlayerController::StaticClass();
+    PlayerStateClass = ARavenPlayerState::StaticClass();
     GameStateClass = ARavenGameState::StaticClass();
     HUDClass = ARavenMatchHUD::StaticClass();
 
@@ -79,6 +82,15 @@ void ARavenGameMode::OnRestartPlayer(AController* NewPlayer)
 
     Player->TeamId = AssignedTeamId;
     Player->ForceNetUpdate();
+
+    ARavenPlayerState* PlayerState =
+        NewPlayer->GetPlayerState<ARavenPlayerState>();
+
+    if (IsValid(PlayerState))
+    {
+        PlayerState->TeamId = AssignedTeamId;
+        PlayerState->ForceNetUpdate();
+    }
 
     if (!Player->bIsEliminated)
     {
