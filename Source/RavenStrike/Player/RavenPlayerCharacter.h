@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -32,6 +31,14 @@ protected:
     void OnRep_CurrentWeapon();
 
     void EquipWeapon(ARavenWeaponBase* NewWeapon);
+
+private:
+    bool bSprintRequested = false;
+
+    void SetSprintRequested(bool bEnabled);
+
+    UFUNCTION(Server, Reliable)
+    void ServerSetSprinting(bool bEnabled);
 
 public:
     virtual void SetupPlayerInputComponent(
