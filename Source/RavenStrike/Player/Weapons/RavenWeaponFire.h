@@ -45,6 +45,10 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void StopFiring();
 
+    // إيقاف إطلاق النار مباشرة من الخادم دون RPC.
+    UFUNCTION(BlueprintCallable, Category="Weapon|Reconnect")
+    void StopFiringOnServer();
+
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void ReloadWeapon();
 
