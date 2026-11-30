@@ -83,7 +83,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float CrouchSpeed = 150.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float JumpHeight = 600.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Jump")
