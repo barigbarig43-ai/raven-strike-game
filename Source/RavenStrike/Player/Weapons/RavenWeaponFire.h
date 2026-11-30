@@ -33,6 +33,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void StopFiring();
 
+    UFUNCTION(BlueprintCallable, Category="Weapon")
+    void ReloadWeapon();
+
 private:
     UFUNCTION(Server, Reliable)
     void ServerFireWeapon();
@@ -42,6 +45,9 @@ private:
 
     UFUNCTION(Server, Reliable)
     void ServerStopFiring();
+
+    UFUNCTION(Server, Reliable)
+    void ServerReloadWeapon();
 
     float LastFireTime = -1000.0f;
 
