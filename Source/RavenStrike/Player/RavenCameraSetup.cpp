@@ -192,20 +192,25 @@ void URavenCameraSetup::ApplyRecoil()
         return;
     }
 
-    TargetRecoilPitch +=
-        FMath::Max(0.0f, RecoilPitch);
+    const float SafeMaxPitch =
+        FMath::Max(0.0f, MaxRecoilPitch);
 
-    TargetRecoilPitch = FMath::Min(
-        TargetRecoilPitch,
-        FMath::Max(0.0f, MaxRecoilPitch)
+    const float SafeMaxYaw =
+        FMath::Max(0.0f, MaxRecoilYaw);
+
+    TargetRecoilPitch = FMath::Clamp(
+        TargetRecoilPitch + FMath::Max(0.0f, RecoilPitch),
+        0.0f,
+        SafeMaxPitch
     );
 
-    const float SafeYaw =
-        FMath::Max(0.0f, RecoilYaw);
-
-    TargetRecoilYaw += FMath::RandRange(
-        -SafeYaw,
-        SafeYaw
+    TargetRecoilYaw = FMath::Clamp(
+        TargetRecoilYaw + FMath::RandRange(
+            -FMath::Max(0.0f, RecoilYaw),
+            FMath::Max(0.0f, RecoilYaw)
+        ),
+        -SafeMaxYaw,
+        SafeMaxYaw
     );
 }
 
