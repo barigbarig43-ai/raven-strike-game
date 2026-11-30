@@ -1,12 +1,15 @@
-
 #include "RavenWeaponBase.h"
 
 #include "Engine/World.h"
+#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
 ARavenWeaponBase::ARavenWeaponBase()
 {
     PrimaryActorTick.bCanEverTick = false;
+
+    bReplicates = true;
+    SetReplicateMovement(false);
 
     CurrentAmmo = MagazineCapacity;
 }
@@ -56,8 +59,30 @@ void ARavenWeaponBase::EndPlay(
     Super::EndPlay(EndPlayReason);
 }
 
+void ARavenWeaponBase::GetLifetimeReplicatedProps(
+    TArray<FLifetimeProperty>& OutLifetimeProps
+) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(
+        ARavenWeaponBase,
+        CurrentAmmo
+    );
+
+    DOREPLIFETIME(
+        ARavenWeaponBase,
+        bIsReloading
+    );
+}
+
 bool ARavenWeaponBase::Fire()
 {
+    if (!HasAuthority())
+    {
+        return false;
+    }
+
     if (bIsReloading || !HasAmmo())
     {
         return false;
@@ -79,6 +104,11 @@ bool ARavenWeaponBase::Fire()
 
 void ARavenWeaponBase::ReloadWeapon()
 {
+    if (!HasAuthority())
+    {
+        return;
+    }
+
     if (bIsReloading ||
         CurrentAmmo >= MagazineCapacity ||
         ReserveAmmo <= 0)
@@ -125,7 +155,7 @@ void ARavenWeaponBase::ReloadWeapon()
 
 void ARavenWeaponBase::FinishReload()
 {
-    if (!bIsReloading)
+    if (!HasAuthority() || !bIsReloading)
     {
         return;
     }
