@@ -27,7 +27,7 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
         return;
     }
 
-    if (Character->bIsCrouched)
+    if (Character->bIsCrouched || Movement->IsFalling())
     {
         bWantsToSprint = false;
         return;
@@ -68,8 +68,7 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
     {
         Character->UnCrouch();
 
-        Movement->MaxWalkSpeed =
-            bWantsToSprint ? SprintSpeed : WalkSpeed;
+        Movement->MaxWalkSpeed = WalkSpeed;
     }
 }
 
@@ -87,6 +86,7 @@ void URavenPlayerMovement::StartSliding()
 
     if (!Movement ||
         Movement->IsFalling() ||
+        !Movement->IsMovingOnGround() ||
         !bWantsToSprint ||
         Character->bIsCrouched)
     {
