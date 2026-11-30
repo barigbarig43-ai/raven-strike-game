@@ -1,3 +1,4 @@
+
 #include "RavenWeaponFire.h"
 
 #include "RavenWeaponBase.h"
@@ -22,7 +23,8 @@ void URavenWeaponFire::StartFiring()
 {
     if (bIsFiring ||
         !IsValid(Weapon) ||
-        Weapon->bIsReloading)
+        Weapon->bIsReloading ||
+        !Weapon->HasAmmo())
     {
         return;
     }
@@ -31,7 +33,10 @@ void URavenWeaponFire::StartFiring()
 
     PerformFire();
 
-    if (!IsValid(Weapon) || Weapon->bIsReloading)
+    if (!bIsFiring ||
+        !IsValid(Weapon) ||
+        Weapon->bIsReloading ||
+        !Weapon->HasAmmo())
     {
         StopFiring();
         return;
@@ -50,6 +55,10 @@ void URavenWeaponFire::StartFiring()
             true,
             SafeFireRate
         );
+    }
+    else
+    {
+        StopFiring();
     }
 }
 
@@ -77,7 +86,7 @@ void URavenWeaponFire::PerformFire()
         return;
     }
 
-    if (Weapon->bIsReloading)
+    if (Weapon->bIsReloading || !Weapon->HasAmmo())
     {
         StopFiring();
         return;
