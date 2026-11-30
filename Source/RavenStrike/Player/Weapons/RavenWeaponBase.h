@@ -12,6 +12,10 @@ class RAVENSTRIKE_API ARavenWeaponBase : public AActor
 public:
     ARavenWeaponBase();
 
+protected:
+    virtual void BeginPlay() override;
+
+public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     FString WeaponName = TEXT("AK");
 
@@ -22,7 +26,16 @@ public:
     int32 CurrentAmmo = 30;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    int32 ReserveAmmo = 120;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float Damage = 25.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    float FireRate = 0.1f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
+    bool bIsReloading = false;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     bool Fire();
