@@ -1,60 +1,120 @@
-#pragma once
+#include "RavenWeaponBase.h"
 
-#include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
-#include "TimerManager.h"
-#include "RavenWeaponBase.generated.h"
-
-UCLASS()
-class RAVENSTRIKE_API ARavenWeaponBase : public AActor
+ARavenWeaponBase::ARavenWeaponBase()
 {
-    GENERATED_BODY()
+    PrimaryActorTick.bCanEverTick = false;
+    CurrentAmmo = MagazineCapacity;
+}
 
-public:
-    ARavenWeaponBase();
+void ARavenWeaponBase::BeginPlay()
+{
+    Super::BeginPlay();
 
-protected:
-    virtual void BeginPlay() override;
-    virtual void EndPlay(
-        const EEndPlayReason::Type EndPlayReason
-    ) override;
+    MagazineCapacity = FMath::Max(1, MagazineCapacity);
+    ReserveAmmo = FMath::Max(0, ReserveAmmo);
+    ReloadDuration = FMath::Max(0.1f, ReloadDuration);
+    FireRate = FMath::Max(0.01f, FireRate);
+    Damage = FMath::Max(0.0f, Damage);
 
-private:
-    FTimerHandle ReloadTimerHandle;
+    CurrentAmmo = FMath::Clamp(
+        CurrentAmmo,
+        0,
+        MagazineCapacity
+    );
+}
 
-    void FinishReload();
+void ARavenWeaponBase::EndPlay(
+    const EEndPlayReason::Type EndPlayReason
+)
+{
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            ReloadTimerHandle
+        );
+    }
 
-public:
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    FString WeaponName = TEXT("AK");
+    Super::EndPlay(EndPlayReason);
+}
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    int32 MagazineCapacity = 30;
+bool ARavenWeaponBase::Fire()
+{
+    if (bIsReloading || !HasAmmo())
+    {
+        return false;
+    }
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
-    int32 CurrentAmmo = 30;
+    CurrentAmmo--;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    int32 ReserveAmmo = 120;
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Fired. Ammo: %d / %d"),
+        *WeaponName,
+        CurrentAmmo,
+        ReserveAmmo
+    );
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    float Damage = 25.0f;
+    return true;
+}
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    float FireRate = 0.1f;
+void ARavenWeaponBase::ReloadWeapon()
+{
+    if (bIsReloading ||
+        CurrentAmmo >= MagazineCapacity ||
+        ReserveAmmo <= 0 ||
+        !GetWorld())
+    {
+        return;
+    }
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
-    float ReloadDuration = 2.0f;
+    bIsReloading = true;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
-    bool bIsReloading = false;
+    GetWorld()->GetTimerManager().SetTimer(
+        ReloadTimerHandle,
+        this,
+        &ARavenWeaponBase::FinishReload,
+        ReloadDuration,
+        false
+    );
 
-    UFUNCTION(BlueprintCallable, Category="Weapon")
-    bool Fire();
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Reloading..."),
+        *WeaponName
+    );
+}
 
-    UFUNCTION(BlueprintCallable, Category="Weapon")
-    void ReloadWeapon();
+void ARavenWeaponBase::FinishReload()
+{
+    if (!bIsReloading)
+    {
+        return;
+    }
 
-    UFUNCTION(BlueprintPure, Category="Weapon")
-    bool HasAmmo() const;
-};
+    const int32 AmmoNeeded =
+        MagazineCapacity - CurrentAmmo;
+
+    const int32 AmmoToLoad =
+        FMath::Min(AmmoNeeded, ReserveAmmo);
+
+    CurrentAmmo += AmmoToLoad;
+    ReserveAmmo -= AmmoToLoad;
+
+    bIsReloading = false;
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("%s Reloaded. Magazine: %d / %d"),
+        *WeaponName,
+        CurrentAmmo,
+        ReserveAmmo
+    );
+}
+
+bool ARavenWeaponBase::HasAmmo() const
+{
+    return CurrentAmmo > 0 && !bIsReloading;
+}
