@@ -1,3 +1,4 @@
+
 #include "RavenPlayerCharacter.h"
 
 #include "RavenPlayerHealth.h"
@@ -370,9 +371,8 @@ void ARavenPlayerCharacter::StopWeaponFiring()
 
 void ARavenPlayerCharacter::ReloadWeapon()
 {
-    if (IsValid(CurrentWeapon))
+    if (WeaponFire)
     {
-        StopWeaponFiring();
-        CurrentWeapon->ReloadWeapon();
+        WeaponFire->ReloadWeapon();
     }
 }
