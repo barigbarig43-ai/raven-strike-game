@@ -13,31 +13,41 @@ class RAVENSTRIKE_API ARavenGameState : public AGameStateBase
 public:
     ARavenGameState();
 
-    // رقم الفريق الفائز.
     UPROPERTY(
         BlueprintReadOnly,
-        Replicated,
+        ReplicatedUsing = OnRep_WinningTeamId,
         Category = "Match"
     )
     int32 WinningTeamId = 0;
 
-    // هل انتهت المباراة؟
     UPROPERTY(
         BlueprintReadOnly,
-        Replicated,
+        ReplicatedUsing = OnRep_MatchEnded,
         Category = "Match"
     )
     bool bMatchEnded = false;
 
-    // تسجيل الفريق الفائز.
+    UFUNCTION(BlueprintCallable, Category = "Match")
     void SetWinningTeam(int32 TeamId);
 
-    // التحقق من انتهاء المباراة.
+    UFUNCTION(BlueprintPure, Category = "Match")
     bool HasMatchEnded() const;
 
-    // الحصول على رقم الفريق الفائز.
+    UFUNCTION(BlueprintPure, Category = "Match")
     int32 GetWinningTeamId() const;
 
+protected:
+    UFUNCTION()
+    void OnRep_WinningTeamId();
+
+    UFUNCTION()
+    void OnRep_MatchEnded();
+
+    // حدث يمكن تنفيذه في Blueprint عند انتهاء المباراة.
+    UFUNCTION(BlueprintImplementableEvent, Category = "Match")
+    void OnMatchFinished(int32 TeamId);
+
+public:
     virtual void GetLifetimeReplicatedProps(
         TArray<FLifetimeProperty>& OutLifetimeProps
     ) const override;
