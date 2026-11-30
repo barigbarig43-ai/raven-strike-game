@@ -84,8 +84,10 @@ void ARavenPlayerCharacter::BeginPlay()
     if (HasAuthority() && WeaponFire && GetWorld())
     {
         FActorSpawnParameters SpawnParams;
+
         SpawnParams.Owner = this;
         SpawnParams.Instigator = this;
+
         SpawnParams.SpawnCollisionHandlingOverride =
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
@@ -165,6 +167,55 @@ void ARavenPlayerCharacter::OnRep_CurrentWeapon()
     {
         WeaponFire->Weapon = CurrentWeapon;
     }
+}
+
+void ARavenPlayerCharacter::SetSprintRequested(bool bEnabled)
+{
+    if (bSprintRequested == bEnabled)
+    {
+        return;
+    }
+
+    bSprintRequested = bEnabled;
+
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetSprinting(bEnabled);
+    }
+
+    if (!HasAuthority())
+    {
+        ServerSetSprinting(bEnabled);
+    }
+}
+
+void ARavenPlayerCharacter::ServerSetSprinting_Implementation(
+    bool bEnabled
+)
+{
+    bSprintRequested = bEnabled;
+
+    if (!PlayerMovement)
+    {
+        return;
+    }
+
+    if (bEnabled)
+    {
+        UCharacterMovementComponent* Movement =
+            GetCharacterMovement();
+
+        if (!Movement ||
+            Movement->IsFalling() ||
+            bIsCrouched)
+        {
+            bSprintRequested = false;
+            PlayerMovement->SetSprinting(false);
+            return;
+        }
+    }
+
+    PlayerMovement->SetSprinting(bEnabled);
 }
 
 void ARavenPlayerCharacter::SetupPlayerInputComponent(
@@ -268,18 +319,16 @@ void ARavenPlayerCharacter::MoveForward(float Value)
         return;
     }
 
-    if (PlayerMovement)
-    {
-        const UCharacterMovementComponent* Movement =
-            GetCharacterMovement();
+    const UCharacterMovementComponent* Movement =
+        GetCharacterMovement();
 
-        const bool bShouldSprint =
-            Value >= 0.95f &&
-            Movement &&
-            !Movement->IsFalling();
+    const bool bShouldSprint =
+        Value >= 0.95f &&
+        Movement &&
+        !Movement->IsFalling() &&
+        !bIsCrouched;
 
-        PlayerMovement->SetSprinting(bShouldSprint);
-    }
+    SetSprintRequested(bShouldSprint);
 
     if (FMath::IsNearlyZero(Value))
     {
@@ -287,6 +336,7 @@ void ARavenPlayerCharacter::MoveForward(float Value)
     }
 
     FRotator ControlRotation = Controller->GetControlRotation();
+
     ControlRotation.Pitch = 0.0f;
     ControlRotation.Roll = 0.0f;
 
@@ -304,6 +354,7 @@ void ARavenPlayerCharacter::MoveRight(float Value)
     }
 
     FRotator ControlRotation = Controller->GetControlRotation();
+
     ControlRotation.Pitch = 0.0f;
     ControlRotation.Roll = 0.0f;
 
@@ -315,6 +366,8 @@ void ARavenPlayerCharacter::MoveRight(float Value)
 
 void ARavenPlayerCharacter::StartCrouching()
 {
+    SetSprintRequested(false);
+
     if (PlayerMovement)
     {
         PlayerMovement->SetCrouching(true);
