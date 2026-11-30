@@ -1,16 +1,18 @@
+
 #include "RavenPlayerController.h"
 
 #include "RavenPlayerCharacter.h"
-#include "Components/InputComponent.h"
 #include "GameFramework/Pawn.h"
 
 void ARavenPlayerController::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (GetPawn())
+    APawn* ControlledPawn = GetPawn();
+
+    if (IsValid(ControlledPawn))
     {
-        SetViewTarget(GetPawn());
+        SetViewTarget(ControlledPawn);
     }
 }
 
@@ -27,18 +29,6 @@ void ARavenPlayerController::OnPossess(APawn* InPawn)
 void ARavenPlayerController::SetupInputComponent()
 {
     Super::SetupInputComponent();
-
-    if (!InputComponent)
-    {
-        return;
-    }
-
-    InputComponent->BindAction(
-        "ToggleCamera",
-        IE_Pressed,
-        this,
-        &ARavenPlayerController::ToggleCameraView
-    );
 }
 
 void ARavenPlayerController::ToggleCameraView()
