@@ -42,4 +42,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
     void ReloadWeapon();
+
+    UFUNCTION(BlueprintPure, Category="Weapon")
+    bool HasAmmo() const;
 };
