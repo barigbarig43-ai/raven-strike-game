@@ -82,6 +82,14 @@ void ARavenPlayerCharacter::BeginPlay()
         PlayerCamera->SetupCameras();
     }
 
+    if (HasAuthority() && PlayerHealth)
+    {
+        PlayerHealth->OnPlayerDied.AddDynamic(
+            this,
+            &ARavenPlayerCharacter::HandlePlayerDied
+        );
+    }
+
     if (HasAuthority() && WeaponFire && GetWorld())
     {
         FActorSpawnParameters SpawnParams;
@@ -105,6 +113,11 @@ void ARavenPlayerCharacter::BeginPlay()
             EquipWeapon(SpawnedWeapon);
         }
     }
+
+    if (bIsEliminated)
+    {
+        ApplyEliminationState();
+    }
 }
 
 void ARavenPlayerCharacter::PawnClientRestart()
@@ -116,12 +129,25 @@ void ARavenPlayerCharacter::PawnClientRestart()
         PlayerCamera->SetupCameras();
         PlayerCamera->ActivateCurrentCamera();
     }
+
+    if (bIsEliminated)
+    {
+        ApplyEliminationState();
+    }
 }
 
 void ARavenPlayerCharacter::EndPlay(
     const EEndPlayReason::Type EndPlayReason
 )
 {
+    if (PlayerHealth)
+    {
+        PlayerHealth->OnPlayerDied.RemoveDynamic(
+            this,
+            &ARavenPlayerCharacter::HandlePlayerDied
+        );
+    }
+
     StopWeaponFiring();
 
     if (WeaponFire)
@@ -149,13 +175,20 @@ void ARavenPlayerCharacter::GetLifetimeReplicatedProps(
         ARavenPlayerCharacter,
         CurrentWeapon
     );
+
+    DOREPLIFETIME(
+        ARavenPlayerCharacter,
+        bIsEliminated
+    );
 }
 
 void ARavenPlayerCharacter::EquipWeapon(
     ARavenWeaponBase* NewWeapon
 )
 {
-    if (!HasAuthority() || !IsValid(NewWeapon))
+    if (!HasAuthority() ||
+        bIsEliminated ||
+        !IsValid(NewWeapon))
     {
         return;
     }
@@ -200,8 +233,72 @@ void ARavenPlayerCharacter::OnRep_CurrentWeapon()
     }
 }
 
+void ARavenPlayerCharacter::HandlePlayerDied()
+{
+    if (!HasAuthority() || bIsEliminated)
+    {
+        return;
+    }
+
+    bIsEliminated = true;
+
+    ApplyEliminationState();
+
+    ForceNetUpdate();
+
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT("RAVEN STRIKE: Player eliminated.")
+    );
+}
+
+void ARavenPlayerCharacter::OnRep_IsEliminated()
+{
+    ApplyEliminationState();
+}
+
+void ARavenPlayerCharacter::ApplyEliminationState()
+{
+    if (!bIsEliminated)
+    {
+        return;
+    }
+
+    bSprintRequested = false;
+
+    if (WeaponFire)
+    {
+        WeaponFire->StopFiring();
+    }
+
+    if (HasAuthority() && PlayerMovement)
+    {
+        PlayerMovement->StopSliding();
+    }
+
+    if (PlayerMovement)
+    {
+        PlayerMovement->SetSprinting(false);
+    }
+
+    UCharacterMovementComponent* Movement =
+        GetCharacterMovement();
+
+    if (Movement)
+    {
+        Movement->StopMovementImmediately();
+        Movement->DisableMovement();
+    }
+}
+
 void ARavenPlayerCharacter::SetSprintRequested(bool bEnabled)
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (bSprintRequested == bEnabled)
     {
         return;
@@ -224,6 +321,11 @@ void ARavenPlayerCharacter::ServerSetSprinting_Implementation(
     bool bEnabled
 )
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     bSprintRequested = bEnabled;
 
     if (!PlayerMovement)
@@ -252,6 +354,7 @@ void ARavenPlayerCharacter::ServerSetSprinting_Implementation(
 void ARavenPlayerCharacter::ServerStartSliding_Implementation()
 {
     if (!HasAuthority() ||
+        bIsEliminated ||
         !PlayerMovement ||
         !GetCharacterMovement())
     {
@@ -377,7 +480,7 @@ void ARavenPlayerCharacter::SetupPlayerInputComponent(
 
 void ARavenPlayerCharacter::MoveForward(float Value)
 {
-    if (!Controller)
+    if (bIsEliminated || !Controller)
     {
         return;
     }
@@ -411,7 +514,9 @@ void ARavenPlayerCharacter::MoveForward(float Value)
 
 void ARavenPlayerCharacter::MoveRight(float Value)
 {
-    if (!Controller || FMath::IsNearlyZero(Value))
+    if (bIsEliminated ||
+        !Controller ||
+        FMath::IsNearlyZero(Value))
     {
         return;
     }
@@ -429,6 +534,11 @@ void ARavenPlayerCharacter::MoveRight(float Value)
 
 void ARavenPlayerCharacter::StartCrouching()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     SetSprintRequested(false);
 
     if (PlayerMovement)
@@ -439,6 +549,11 @@ void ARavenPlayerCharacter::StartCrouching()
 
 void ARavenPlayerCharacter::StopCrouching()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (PlayerMovement)
     {
         PlayerMovement->SetCrouching(false);
@@ -447,6 +562,11 @@ void ARavenPlayerCharacter::StopCrouching()
 
 void ARavenPlayerCharacter::StartSliding()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (HasAuthority())
     {
         ServerStartSliding_Implementation();
@@ -471,6 +591,11 @@ void ARavenPlayerCharacter::StopSliding()
 
 void ARavenPlayerCharacter::ToggleCameraView()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (PlayerCamera)
     {
         PlayerCamera->SwitchView();
@@ -479,6 +604,11 @@ void ARavenPlayerCharacter::ToggleCameraView()
 
 void ARavenPlayerCharacter::StartWeaponFiring()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (WeaponFire)
     {
         WeaponFire->StartFiring();
@@ -495,6 +625,11 @@ void ARavenPlayerCharacter::StopWeaponFiring()
 
 void ARavenPlayerCharacter::ReloadWeapon()
 {
+    if (bIsEliminated)
+    {
+        return;
+    }
+
     if (WeaponFire)
     {
         WeaponFire->ReloadWeapon();
