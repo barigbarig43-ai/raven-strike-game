@@ -1,8 +1,12 @@
 #include "RavenWeaponFire.h"
+
 #include "RavenWeaponBase.h"
 #include "RavenPlayerHealth.h"
+
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Controller.h"
+#include "TimerManager.h"
 
 URavenWeaponFire::URavenWeaponFire()
 {
@@ -11,32 +15,96 @@ URavenWeaponFire::URavenWeaponFire()
 
 void URavenWeaponFire::FireWeapon()
 {
+    PerformFire();
+}
+
+void URavenWeaponFire::StartFiring()
+{
+    if (bIsFiring)
+    {
+        return;
+    }
+
+    bIsFiring = true;
+
+    PerformFire();
+
+    const float SafeFireRate = FMath::Max(0.01f, FireRate);
+
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().SetTimer(
+            FireTimerHandle,
+            this,
+            &URavenWeaponFire::PerformFire,
+            SafeFireRate,
+            true,
+            SafeFireRate
+        );
+    }
+}
+
+void URavenWeaponFire::StopFiring()
+{
+    bIsFiring = false;
+
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            FireTimerHandle
+        );
+    }
+}
+
+void URavenWeaponFire::PerformFire()
+{
     AActor* OwnerActor = GetOwner();
 
-    if (!GetWorld() || !IsValid(OwnerActor) || !IsValid(Weapon))
+    if (!GetWorld() ||
+        !IsValid(OwnerActor) ||
+        !IsValid(Weapon))
     {
+        StopFiring();
         return;
     }
 
     const float CurrentTime = GetWorld()->GetTimeSeconds();
 
-    if (CurrentTime - LastFireTime < FireRate)
+    const float SafeFireRate = FMath::Max(0.01f, FireRate);
+
+    if (CurrentTime - LastFireTime < SafeFireRate)
     {
         return;
     }
 
     if (!Weapon->Fire())
     {
+        StopFiring();
         return;
     }
 
     LastFireTime = CurrentTime;
 
-    FVector Start = OwnerActor->GetActorLocation();
-    FVector Forward = OwnerActor->GetActorForwardVector();
-    FVector End = Start + (Forward * WeaponRange);
+    FVector Start;
+    FRotator AimRotation;
+
+    AController* OwnerController = OwnerActor->GetInstigatorController();
+
+    if (OwnerController)
+    {
+        OwnerController->GetPlayerViewPoint(Start, AimRotation);
+    }
+    else
+    {
+        Start = OwnerActor->GetActorLocation();
+        AimRotation = OwnerActor->GetActorRotation();
+    }
+
+    const FVector End =
+        Start + (AimRotation.Vector() * WeaponRange);
 
     FHitResult HitResult;
+
     FCollisionQueryParams Params;
     Params.AddIgnoredActor(OwnerActor);
     Params.AddIgnoredActor(Weapon);
