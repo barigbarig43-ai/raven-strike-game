@@ -3,17 +3,33 @@
 ARavenWeaponBase::ARavenWeaponBase()
 {
     PrimaryActorTick.bCanEverTick = false;
+
     CurrentAmmo = MagazineCapacity;
+}
+
+void ARavenWeaponBase::BeginPlay()
+{
+    Super::BeginPlay();
+
+    MagazineCapacity = FMath::Max(1, MagazineCapacity);
+
+    ReserveAmmo = FMath::Max(0, ReserveAmmo);
+
+    CurrentAmmo = FMath::Clamp(
+        CurrentAmmo,
+        0,
+        MagazineCapacity
+    );
 }
 
 bool ARavenWeaponBase::Fire()
 {
-    if (CurrentAmmo <= 0)
+    if (bIsReloading || CurrentAmmo <= 0)
     {
         UE_LOG(
             LogTemp,
             Warning,
-            TEXT("No Ammo! Reload Required.")
+            TEXT("Cannot Fire: Reload Required.")
         );
 
         return false;
@@ -24,9 +40,10 @@ bool ARavenWeaponBase::Fire()
     UE_LOG(
         LogTemp,
         Display,
-        TEXT("%s Fired. Ammo: %d"),
+        TEXT("%s Fired. Ammo: %d / %d"),
         *WeaponName,
-        CurrentAmmo
+        CurrentAmmo,
+        ReserveAmmo
     );
 
     return true;
@@ -34,17 +51,32 @@ bool ARavenWeaponBase::Fire()
 
 void ARavenWeaponBase::ReloadWeapon()
 {
-    if (CurrentAmmo >= MagazineCapacity)
+    if (bIsReloading ||
+        CurrentAmmo >= MagazineCapacity ||
+        ReserveAmmo <= 0)
     {
         return;
     }
 
-    CurrentAmmo = MagazineCapacity;
+    bIsReloading = true;
+
+    const int32 AmmoNeeded =
+        MagazineCapacity - CurrentAmmo;
+
+    const int32 AmmoToLoad =
+        FMath::Min(AmmoNeeded, ReserveAmmo);
+
+    CurrentAmmo += AmmoToLoad;
+    ReserveAmmo -= AmmoToLoad;
+
+    bIsReloading = false;
 
     UE_LOG(
         LogTemp,
         Display,
-        TEXT("%s Reloaded."),
-        *WeaponName
+        TEXT("%s Reloaded. Magazine: %d / %d"),
+        *WeaponName,
+        CurrentAmmo,
+        ReserveAmmo
     );
 }
