@@ -21,6 +21,12 @@ class RAVENSTRIKE_API ARavenPlayerCharacter : public ACharacter
 public:
     ARavenPlayerCharacter();
 
+    // إنشاء السلاح الافتراضي للاعب الجديد بواسطة GameMode.
+    void InitializeDefaultWeapon();
+
+    // إيقاف أنظمة السلاح مباشرة على الخادم.
+    void StopWeaponSystemsOnServer();
+
 protected:
     virtual void BeginPlay() override;
 
@@ -46,7 +52,7 @@ protected:
 private:
     bool bSprintRequested = false;
 
-    // يمنع إنشاء سلاح افتراضي عند استعادة اللاعب.
+    // يُحتفظ به للتوافق مع منطق الإعداد السابق.
     bool bSkipDefaultWeaponSpawn = false;
 
     void SetSprintRequested(bool bEnabled);
