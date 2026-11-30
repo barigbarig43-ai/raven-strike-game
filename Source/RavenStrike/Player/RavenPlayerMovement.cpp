@@ -31,7 +31,7 @@ void URavenPlayerMovement::SetSprinting(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character) || !Character->HasAuthority())
+    if (!IsValid(Character))
     {
         return;
     }
@@ -68,9 +68,7 @@ void URavenPlayerMovement::SetCrouching(bool bEnabled)
 {
     ACharacter* Character = Cast<ACharacter>(GetOwner());
 
-    if (!IsValid(Character) ||
-        !Character->HasAuthority() ||
-        bIsSliding)
+    if (!IsValid(Character) || bIsSliding)
     {
         return;
     }
@@ -190,14 +188,14 @@ void URavenPlayerMovement::StartSliding()
 
 void URavenPlayerMovement::StopSliding()
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
-
-    if (!IsValid(Character) || !Character->HasAuthority())
+    if (!bIsSliding)
     {
         return;
     }
 
-    if (!bIsSliding)
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!IsValid(Character) || !Character->HasAuthority())
     {
         return;
     }
