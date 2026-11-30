@@ -78,9 +78,13 @@ void ARavenMatchHUD::DrawTeamInformation()
         const int32 AliveCount =
             MatchState->GetTeamAliveCount(Player->TeamId);
 
+        const int32 MaxPlayers =
+            FMath::Max(1, MatchState->MaxPlayersPerTeam);
+
         const FString AliveText = FString::Printf(
-            TEXT("TEAM ALIVE: %d / 5"),
-            AliveCount
+            TEXT("TEAM ALIVE: %d / %d"),
+            AliveCount,
+            MaxPlayers
         );
 
         DrawText(
