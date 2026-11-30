@@ -24,7 +24,7 @@ void ARavenWeaponBase::BeginPlay()
 
 bool ARavenWeaponBase::Fire()
 {
-    if (bIsReloading || CurrentAmmo <= 0)
+    if (bIsReloading || !HasAmmo())
     {
         UE_LOG(
             LogTemp,
@@ -79,4 +79,9 @@ void ARavenWeaponBase::ReloadWeapon()
         CurrentAmmo,
         ReserveAmmo
     );
+}
+
+bool ARavenWeaponBase::HasAmmo() const
+{
+    return CurrentAmmo > 0 && !bIsReloading;
 }
