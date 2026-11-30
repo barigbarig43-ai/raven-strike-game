@@ -23,25 +23,11 @@ ARavenPlayerCharacter::ARavenPlayerCharacter()
 
     bReplicates = true;
 
-    PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(
-        TEXT("PlayerHealth")
-    );
-
-    PlayerArmor = CreateDefaultSubobject<URavenPlayerArmor>(
-        TEXT("PlayerArmor")
-    );
-
-    PlayerMovement = CreateDefaultSubobject<URavenPlayerMovement>(
-        TEXT("PlayerMovement")
-    );
-
-    PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(
-        TEXT("PlayerCamera")
-    );
-
-    WeaponFire = CreateDefaultSubobject<URavenWeaponFire>(
-        TEXT("WeaponFire")
-    );
+    PlayerHealth = CreateDefaultSubobject<URavenPlayerHealth>(TEXT("PlayerHealth"));
+    PlayerArmor = CreateDefaultSubobject<URavenPlayerArmor>(TEXT("PlayerArmor"));
+    PlayerMovement = CreateDefaultSubobject<URavenPlayerMovement>(TEXT("PlayerMovement"));
+    PlayerCamera = CreateDefaultSubobject<URavenCameraSetup>(TEXT("PlayerCamera"));
+    WeaponFire = CreateDefaultSubobject<URavenWeaponFire>(TEXT("WeaponFire"));
 
     UCharacterMovementComponent* Movement = GetCharacterMovement();
 
@@ -96,7 +82,6 @@ void ARavenPlayerCharacter::BeginPlay()
 
         SpawnParams.Owner = this;
         SpawnParams.Instigator = this;
-
         SpawnParams.SpawnCollisionHandlingOverride =
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
@@ -263,6 +248,12 @@ void ARavenPlayerCharacter::ApplyEliminationState()
     if (WeaponFire)
     {
         WeaponFire->StopFiring();
+    }
+
+    // إلغاء إعادة التلقيم على الخادم عند إقصاء اللاعب.
+    if (HasAuthority() && IsValid(CurrentWeapon))
+    {
+        CurrentWeapon->CancelReload();
     }
 
     if (HasAuthority() && PlayerMovement)
