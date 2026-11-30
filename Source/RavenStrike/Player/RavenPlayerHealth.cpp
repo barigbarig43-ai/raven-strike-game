@@ -26,8 +26,7 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
 {
     if (!FMath::IsFinite(DamageAmount) ||
         DamageAmount <= 0.0f ||
-        IsDead() ||
-        !IsValid(this))
+        IsDead())
     {
         return;
     }
@@ -49,6 +48,18 @@ void URavenPlayerHealth::TakeDamage(float DamageAmount)
         DamageAmount <= 0.0f)
     {
         return;
+    }
+
+    if (!FMath::IsFinite(MaxHealth))
+    {
+        MaxHealth = 100.0f;
+    }
+
+    MaxHealth = FMath::Max(1.0f, MaxHealth);
+
+    if (!FMath::IsFinite(CurrentHealth))
+    {
+        CurrentHealth = MaxHealth;
     }
 
     CurrentHealth = FMath::Clamp(
@@ -80,6 +91,18 @@ void URavenPlayerHealth::Heal(float HealAmount)
         return;
     }
 
+    if (!FMath::IsFinite(MaxHealth))
+    {
+        MaxHealth = 100.0f;
+    }
+
+    MaxHealth = FMath::Max(1.0f, MaxHealth);
+
+    if (!FMath::IsFinite(CurrentHealth))
+    {
+        CurrentHealth = 0.0f;
+    }
+
     CurrentHealth = FMath::Clamp(
         CurrentHealth + HealAmount,
         0.0f,
@@ -89,5 +112,6 @@ void URavenPlayerHealth::Heal(float HealAmount)
 
 bool URavenPlayerHealth::IsDead() const
 {
-    return CurrentHealth <= 0.0f;
+    return !FMath::IsFinite(CurrentHealth) ||
+        CurrentHealth <= 0.0f;
 }
