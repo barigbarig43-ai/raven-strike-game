@@ -107,6 +107,17 @@ void ARavenPlayerCharacter::BeginPlay()
     }
 }
 
+void ARavenPlayerCharacter::PawnClientRestart()
+{
+    Super::PawnClientRestart();
+
+    if (PlayerCamera)
+    {
+        PlayerCamera->SetupCameras();
+        PlayerCamera->ActivateCurrentCamera();
+    }
+}
+
 void ARavenPlayerCharacter::EndPlay(
     const EEndPlayReason::Type EndPlayReason
 )
