@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "TimerManager.h"
 #include "RavenWeaponFire.generated.h"
 
 class ARavenWeaponBase;
@@ -23,7 +24,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
     float Damage = 25.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Weapon")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapon")
     TObjectPtr<ARavenWeaponBase> Weapon;
 
     UFUNCTION(BlueprintCallable, Category="Weapon")
