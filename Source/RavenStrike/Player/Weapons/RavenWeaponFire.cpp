@@ -151,6 +151,31 @@ void URavenWeaponFire::StopFiring()
     }
 }
 
+void URavenWeaponFire::StopFiringOnServer()
+{
+    AActor* Owner = GetOwner();
+
+    if (!IsValid(Owner) || !Owner->HasAuthority())
+    {
+        return;
+    }
+
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(
+            FireTimerHandle
+        );
+
+        GetWorld()->GetTimerManager().ClearTimer(
+            LocalRecoilTimerHandle
+        );
+    }
+
+    bIsFiring = false;
+
+    Owner->ForceNetUpdate();
+}
+
 void URavenWeaponFire::ReloadWeapon()
 {
     AActor* Owner = GetOwner();
