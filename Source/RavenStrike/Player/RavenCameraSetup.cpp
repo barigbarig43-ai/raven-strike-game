@@ -40,10 +40,7 @@ void URavenCameraSetup::SetupCameras()
 
     CharacterMesh = Character->GetMesh();
 
-    UCharacterMovementComponent* Movement =
-        Character->GetCharacterMovement();
-
-    if (!Movement)
+    if (!Character->GetCharacterMovement())
     {
         return;
     }
@@ -58,7 +55,9 @@ void URavenCameraSetup::SetupCameras()
         return;
     }
 
-    CameraBoom->SetupAttachment(Character->GetRootComponent());
+    CameraBoom->SetupAttachment(
+        Character->GetRootComponent()
+    );
 
     CameraBoom->SetRelativeLocation(
         FVector(0.0f, 0.0f, 60.0f)
@@ -110,7 +109,10 @@ void URavenCameraSetup::SetupCameras()
         Character->GetRootComponent()
     );
 
-    FirstPersonCamera->SetRelativeLocation(FirstPersonOffset);
+    FirstPersonCamera->SetRelativeLocation(
+        FirstPersonOffset
+    );
+
     FirstPersonCamera->bUsePawnControlRotation = true;
     FirstPersonCamera->RegisterComponent();
 
@@ -127,6 +129,13 @@ void URavenCameraSetup::ActivateCurrentCamera()
         !IsValid(FirstPersonCamera) ||
         !IsValid(ThirdPersonCamera))
     {
+        return;
+    }
+
+    if (!Character->IsLocallyControlled())
+    {
+        FirstPersonCamera->SetActive(false);
+        ThirdPersonCamera->SetActive(false);
         return;
     }
 
@@ -171,7 +180,11 @@ void URavenCameraSetup::ActivateCurrentCamera()
 
 void URavenCameraSetup::SwitchView()
 {
-    if (!IsValid(FirstPersonCamera) ||
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+    if (!IsValid(Character) ||
+        !Character->IsLocallyControlled() ||
+        !IsValid(FirstPersonCamera) ||
         !IsValid(ThirdPersonCamera))
     {
         return;
@@ -251,21 +264,19 @@ void URavenCameraSetup::TickComponent(
             1.0f
         );
 
-    const float PitchStep =
-        FMath::FInterpTo(
-            CurrentRecoilPitch,
-            TargetRecoilPitch,
-            DeltaTime,
-            SafeRecoverySpeed
-        );
+    const float PitchStep = FMath::FInterpTo(
+        CurrentRecoilPitch,
+        TargetRecoilPitch,
+        DeltaTime,
+        SafeRecoverySpeed
+    );
 
-    const float YawStep =
-        FMath::FInterpTo(
-            CurrentRecoilYaw,
-            TargetRecoilYaw,
-            DeltaTime,
-            SafeRecoverySpeed
-        );
+    const float YawStep = FMath::FInterpTo(
+        CurrentRecoilYaw,
+        TargetRecoilYaw,
+        DeltaTime,
+        SafeRecoverySpeed
+    );
 
     const float PitchDelta =
         PitchStep - CurrentRecoilPitch;
