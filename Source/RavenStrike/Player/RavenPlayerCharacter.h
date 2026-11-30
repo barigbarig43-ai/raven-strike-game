@@ -33,7 +33,15 @@ protected:
     UFUNCTION()
     void OnRep_CurrentWeapon();
 
+    UFUNCTION()
+    void HandlePlayerDied();
+
+    UFUNCTION()
+    void OnRep_IsEliminated();
+
     void EquipWeapon(ARavenWeaponBase* NewWeapon);
+
+    void ApplyEliminationState();
 
 private:
     bool bSprintRequested = false;
@@ -57,6 +65,14 @@ public:
     virtual void GetLifetimeReplicatedProps(
         TArray<FLifetimeProperty>& OutLifetimeProps
     ) const override;
+
+    UPROPERTY(
+        VisibleAnywhere,
+        BlueprintReadOnly,
+        ReplicatedUsing=OnRep_IsEliminated,
+        Category="Player|Elimination"
+    )
+    bool bIsEliminated = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Movement")
     float WalkSpeed = 300.0f;
