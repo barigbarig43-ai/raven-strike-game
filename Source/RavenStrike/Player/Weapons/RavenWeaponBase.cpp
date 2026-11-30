@@ -225,7 +225,6 @@ void ARavenWeaponBase::RestoreWeaponState(
         SavedReserveAmmo
     );
 
-    // لا نستعيد عملية تلقيم كانت جارية قبل الانقطاع.
     bIsReloading = false;
 
     ForceNetUpdate();
@@ -238,6 +237,73 @@ void ARavenWeaponBase::RestoreWeaponState(
         CurrentAmmo,
         ReserveAmmo
     );
+}
+
+// حفظ بيانات السلاح الحالية.
+void ARavenWeaponBase::CaptureWeaponState(
+    FPlayerWeaponSnapshot& OutSnapshot
+) const
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+
+    OutSnapshot.WeaponClass = GetClass();
+    OutSnapshot.WeaponName = WeaponName;
+    OutSnapshot.MagazineCapacity = MagazineCapacity;
+    OutSnapshot.CurrentAmmo = CurrentAmmo;
+    OutSnapshot.ReserveAmmo = ReserveAmmo;
+    OutSnapshot.Damage = Damage;
+    OutSnapshot.FireRate = FireRate;
+    OutSnapshot.ReloadDuration = ReloadDuration;
+    OutSnapshot.bIsValid = true;
+}
+
+// استعادة بيانات السلاح المحفوظة.
+void ARavenWeaponBase::ApplyWeaponSnapshot(
+    const FPlayerWeaponSnapshot& Snapshot
+)
+{
+    if (!HasAuthority() || !Snapshot.bIsValid)
+    {
+        return;
+    }
+
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(
+            ReloadTimerHandle
+        );
+    }
+
+    WeaponName = Snapshot.WeaponName;
+
+    MagazineCapacity = FMath::Max(
+        1,
+        Snapshot.MagazineCapacity
+    );
+
+    Damage = FMath::IsFinite(Snapshot.Damage)
+        ? FMath::Max(0.0f, Snapshot.Damage)
+        : 25.0f;
+
+    FireRate = FMath::IsFinite(Snapshot.FireRate)
+        ? FMath::Max(0.01f, Snapshot.FireRate)
+        : 0.1f;
+
+    ReloadDuration = FMath::IsFinite(Snapshot.ReloadDuration)
+        ? FMath::Max(0.1f, Snapshot.ReloadDuration)
+        : 2.0f;
+
+    RestoreWeaponState(
+        Snapshot.CurrentAmmo,
+        Snapshot.ReserveAmmo
+    );
+
+    bIsReloading = false;
+
+    ForceNetUpdate();
 }
 
 void ARavenWeaponBase::FinishReload()
