@@ -1,4 +1,8 @@
+
 #include "RavenWeaponBase.h"
+
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 ARavenWeaponBase::ARavenWeaponBase()
 {
@@ -33,6 +37,8 @@ void ARavenWeaponBase::EndPlay(
             ReloadTimerHandle
         );
     }
+
+    bIsReloading = false;
 
     Super::EndPlay(EndPlayReason);
 }
@@ -77,6 +83,14 @@ void ARavenWeaponBase::ReloadWeapon()
         ReloadDuration,
         false
     );
+
+    if (!GetWorld()->GetTimerManager().IsTimerActive(
+        ReloadTimerHandle
+    ))
+    {
+        bIsReloading = false;
+        return;
+    }
 
     UE_LOG(
         LogTemp,
